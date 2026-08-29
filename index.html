@@ -1,59 +1,940 @@
-<!DOCTYPE html>
-<html >
-  <head>
-    <meta charset="UTF-8">
-    <title>Evan Osherow: Product Designer / UX Designer, Portland, Oregon</title>
-  	<meta name="description" content="Evan Osherow: Designer, Portland, Oregon">
-  	<meta name="keywords" content="Evan,Osherow,Evan Osherow,Portland,UX,Designer">
-  	<link rel="stylesheet" href="css/style.css">
-    <!--Begin New Relic Agent-->
-    <script type="text/javascript">
-window.NREUM||(NREUM={}),__nr_require=function(t,n,e){function r(e){if(!n[e]){var o=n[e]={exports:{}};t[e][0].call(o.exports,function(n){var o=t[e][1][n];return r(o||n)},o,o.exports)}return n[e].exports}if("function"==typeof __nr_require)return __nr_require;for(var o=0;o<e.length;o++)r(e[o]);return r}({1:[function(t,n,e){function r(t){try{s.console&&console.log(t)}catch(n){}}var o,i=t("ee"),a=t(15),s={};try{o=localStorage.getItem("__nr_flags").split(","),console&&"function"==typeof console.log&&(s.console=!0,o.indexOf("dev")!==-1&&(s.dev=!0),o.indexOf("nr_dev")!==-1&&(s.nrDev=!0))}catch(c){}s.nrDev&&i.on("internal-error",function(t){r(t.stack)}),s.dev&&i.on("fn-err",function(t,n,e){r(e.stack)}),s.dev&&(r("NR AGENT IN DEVELOPMENT MODE"),r("flags: "+a(s,function(t,n){return t}).join(", ")))},{}],2:[function(t,n,e){function r(t,n,e,r,s){try{p?p-=1:o(s||new UncaughtException(t,n,e),!0)}catch(f){try{i("ierr",[f,c.now(),!0])}catch(d){}}return"function"==typeof u&&u.apply(this,a(arguments))}function UncaughtException(t,n,e){this.message=t||"Uncaught error with no additional information",this.sourceURL=n,this.line=e}function o(t,n){var e=n?null:c.now();i("err",[t,e])}var i=t("handle"),a=t(16),s=t("ee"),c=t("loader"),f=t("gos"),u=window.onerror,d=!1,l="nr@seenError",p=0;c.features.err=!0,t(1),window.onerror=r;try{throw new Error}catch(h){"stack"in h&&(t(8),t(7),"addEventListener"in window&&t(5),c.xhrWrappable&&t(9),d=!0)}s.on("fn-start",function(t,n,e){d&&(p+=1)}),s.on("fn-err",function(t,n,e){d&&!e[l]&&(f(e,l,function(){return!0}),this.thrown=!0,o(e))}),s.on("fn-end",function(){d&&!this.thrown&&p>0&&(p-=1)}),s.on("internal-error",function(t){i("ierr",[t,c.now(),!0])})},{}],3:[function(t,n,e){t("loader").features.ins=!0},{}],4:[function(t,n,e){function r(t){}if(window.performance&&window.performance.timing&&window.performance.getEntriesByType){var o=t("ee"),i=t("handle"),a=t(8),s=t(7),c="learResourceTimings",f="addEventListener",u="resourcetimingbufferfull",d="bstResource",l="resource",p="-start",h="-end",m="fn"+p,w="fn"+h,v="bstTimer",y="pushState",g=t("loader");g.features.stn=!0,t(6);var b=NREUM.o.EV;o.on(m,function(t,n){var e=t[0];e instanceof b&&(this.bstStart=g.now())}),o.on(w,function(t,n){var e=t[0];e instanceof b&&i("bst",[e,n,this.bstStart,g.now()])}),a.on(m,function(t,n,e){this.bstStart=g.now(),this.bstType=e}),a.on(w,function(t,n){i(v,[n,this.bstStart,g.now(),this.bstType])}),s.on(m,function(){this.bstStart=g.now()}),s.on(w,function(t,n){i(v,[n,this.bstStart,g.now(),"requestAnimationFrame"])}),o.on(y+p,function(t){this.time=g.now(),this.startPath=location.pathname+location.hash}),o.on(y+h,function(t){i("bstHist",[location.pathname+location.hash,this.startPath,this.time])}),f in window.performance&&(window.performance["c"+c]?window.performance[f](u,function(t){i(d,[window.performance.getEntriesByType(l)]),window.performance["c"+c]()},!1):window.performance[f]("webkit"+u,function(t){i(d,[window.performance.getEntriesByType(l)]),window.performance["webkitC"+c]()},!1)),document[f]("scroll",r,{passive:!0}),document[f]("keypress",r,!1),document[f]("click",r,!1)}},{}],5:[function(t,n,e){function r(t){for(var n=t;n&&!n.hasOwnProperty(u);)n=Object.getPrototypeOf(n);n&&o(n)}function o(t){s.inPlace(t,[u,d],"-",i)}function i(t,n){return t[1]}var a=t("ee").get("events"),s=t(18)(a,!0),c=t("gos"),f=XMLHttpRequest,u="addEventListener",d="removeEventListener";n.exports=a,"getPrototypeOf"in Object?(r(document),r(window),r(f.prototype)):f.prototype.hasOwnProperty(u)&&(o(window),o(f.prototype)),a.on(u+"-start",function(t,n){var e=t[1],r=c(e,"nr@wrapped",function(){function t(){if("function"==typeof e.handleEvent)return e.handleEvent.apply(e,arguments)}var n={object:t,"function":e}[typeof e];return n?s(n,"fn-",null,n.name||"anonymous"):e});this.wrapped=t[1]=r}),a.on(d+"-start",function(t){t[1]=this.wrapped||t[1]})},{}],6:[function(t,n,e){var r=t("ee").get("history"),o=t(18)(r);n.exports=r,o.inPlace(window.history,["pushState","replaceState"],"-")},{}],7:[function(t,n,e){var r=t("ee").get("raf"),o=t(18)(r),i="equestAnimationFrame";n.exports=r,o.inPlace(window,["r"+i,"mozR"+i,"webkitR"+i,"msR"+i],"raf-"),r.on("raf-start",function(t){t[0]=o(t[0],"fn-")})},{}],8:[function(t,n,e){function r(t,n,e){t[0]=a(t[0],"fn-",null,e)}function o(t,n,e){this.method=e,this.timerDuration=isNaN(t[1])?0:+t[1],t[0]=a(t[0],"fn-",this,e)}var i=t("ee").get("timer"),a=t(18)(i),s="setTimeout",c="setInterval",f="clearTimeout",u="-start",d="-";n.exports=i,a.inPlace(window,[s,"setImmediate"],s+d),a.inPlace(window,[c],c+d),a.inPlace(window,[f,"clearImmediate"],f+d),i.on(c+u,r),i.on(s+u,o)},{}],9:[function(t,n,e){function r(t,n){d.inPlace(n,["onreadystatechange"],"fn-",s)}function o(){var t=this,n=u.context(t);t.readyState>3&&!n.resolved&&(n.resolved=!0,u.emit("xhr-resolved",[],t)),d.inPlace(t,y,"fn-",s)}function i(t){g.push(t),h&&(x?x.then(a):w?w(a):(E=-E,O.data=E))}function a(){for(var t=0;t<g.length;t++)r([],g[t]);g.length&&(g=[])}function s(t,n){return n}function c(t,n){for(var e in t)n[e]=t[e];return n}t(5);var f=t("ee"),u=f.get("xhr"),d=t(18)(u),l=NREUM.o,p=l.XHR,h=l.MO,m=l.PR,w=l.SI,v="readystatechange",y=["onload","onerror","onabort","onloadstart","onloadend","onprogress","ontimeout"],g=[];n.exports=u;var b=window.XMLHttpRequest=function(t){var n=new p(t);try{u.emit("new-xhr",[n],n),n.addEventListener(v,o,!1)}catch(e){try{u.emit("internal-error",[e])}catch(r){}}return n};if(c(p,b),b.prototype=p.prototype,d.inPlace(b.prototype,["open","send"],"-xhr-",s),u.on("send-xhr-start",function(t,n){r(t,n),i(n)}),u.on("open-xhr-start",r),h){var x=m&&m.resolve();if(!w&&!m){var E=1,O=document.createTextNode(E);new h(a).observe(O,{characterData:!0})}}else f.on("fn-end",function(t){t[0]&&t[0].type===v||a()})},{}],10:[function(t,n,e){function r(t){var n=this.params,e=this.metrics;if(!this.ended){this.ended=!0;for(var r=0;r<d;r++)t.removeEventListener(u[r],this.listener,!1);if(!n.aborted){if(e.duration=a.now()-this.startTime,4===t.readyState){n.status=t.status;var i=o(t,this.lastSize);if(i&&(e.rxSize=i),this.sameOrigin){var c=t.getResponseHeader("X-NewRelic-App-Data");c&&(n.cat=c.split(", ").pop())}}else n.status=0;e.cbTime=this.cbTime,f.emit("xhr-done",[t],t),s("xhr",[n,e,this.startTime])}}}function o(t,n){var e=t.responseType;if("json"===e&&null!==n)return n;var r="arraybuffer"===e||"blob"===e||"json"===e?t.response:t.responseText;return h(r)}function i(t,n){var e=c(n),r=t.params;r.host=e.hostname+":"+e.port,r.pathname=e.pathname,t.sameOrigin=e.sameOrigin}var a=t("loader");if(a.xhrWrappable){var s=t("handle"),c=t(11),f=t("ee"),u=["load","error","abort","timeout"],d=u.length,l=t("id"),p=t(14),h=t(13),m=window.XMLHttpRequest;a.features.xhr=!0,t(9),f.on("new-xhr",function(t){var n=this;n.totalCbs=0,n.called=0,n.cbTime=0,n.end=r,n.ended=!1,n.xhrGuids={},n.lastSize=null,p&&(p>34||p<10)||window.opera||t.addEventListener("progress",function(t){n.lastSize=t.loaded},!1)}),f.on("open-xhr-start",function(t){this.params={method:t[0]},i(this,t[1]),this.metrics={}}),f.on("open-xhr-end",function(t,n){"loader_config"in NREUM&&"xpid"in NREUM.loader_config&&this.sameOrigin&&n.setRequestHeader("X-NewRelic-ID",NREUM.loader_config.xpid)}),f.on("send-xhr-start",function(t,n){var e=this.metrics,r=t[0],o=this;if(e&&r){var i=h(r);i&&(e.txSize=i)}this.startTime=a.now(),this.listener=function(t){try{"abort"===t.type&&(o.params.aborted=!0),("load"!==t.type||o.called===o.totalCbs&&(o.onloadCalled||"function"!=typeof n.onload))&&o.end(n)}catch(e){try{f.emit("internal-error",[e])}catch(r){}}};for(var s=0;s<d;s++)n.addEventListener(u[s],this.listener,!1)}),f.on("xhr-cb-time",function(t,n,e){this.cbTime+=t,n?this.onloadCalled=!0:this.called+=1,this.called!==this.totalCbs||!this.onloadCalled&&"function"==typeof e.onload||this.end(e)}),f.on("xhr-load-added",function(t,n){var e=""+l(t)+!!n;this.xhrGuids&&!this.xhrGuids[e]&&(this.xhrGuids[e]=!0,this.totalCbs+=1)}),f.on("xhr-load-removed",function(t,n){var e=""+l(t)+!!n;this.xhrGuids&&this.xhrGuids[e]&&(delete this.xhrGuids[e],this.totalCbs-=1)}),f.on("addEventListener-end",function(t,n){n instanceof m&&"load"===t[0]&&f.emit("xhr-load-added",[t[1],t[2]],n)}),f.on("removeEventListener-end",function(t,n){n instanceof m&&"load"===t[0]&&f.emit("xhr-load-removed",[t[1],t[2]],n)}),f.on("fn-start",function(t,n,e){n instanceof m&&("onload"===e&&(this.onload=!0),("load"===(t[0]&&t[0].type)||this.onload)&&(this.xhrCbStart=a.now()))}),f.on("fn-end",function(t,n){this.xhrCbStart&&f.emit("xhr-cb-time",[a.now()-this.xhrCbStart,this.onload,n],n)})}},{}],11:[function(t,n,e){n.exports=function(t){var n=document.createElement("a"),e=window.location,r={};n.href=t,r.port=n.port;var o=n.href.split("://");!r.port&&o[1]&&(r.port=o[1].split("/")[0].split("@").pop().split(":")[1]),r.port&&"0"!==r.port||(r.port="https"===o[0]?"443":"80"),r.hostname=n.hostname||e.hostname,r.pathname=n.pathname,r.protocol=o[0],"/"!==r.pathname.charAt(0)&&(r.pathname="/"+r.pathname);var i=!n.protocol||":"===n.protocol||n.protocol===e.protocol,a=n.hostname===document.domain&&n.port===e.port;return r.sameOrigin=i&&(!n.hostname||a),r}},{}],12:[function(t,n,e){function r(){}function o(t,n,e){return function(){return i(t,[f.now()].concat(s(arguments)),n?null:this,e),n?void 0:this}}var i=t("handle"),a=t(15),s=t(16),c=t("ee").get("tracer"),f=t("loader"),u=NREUM;"undefined"==typeof window.newrelic&&(newrelic=u);var d=["setPageViewName","setCustomAttribute","setErrorHandler","finished","addToTrace","inlineHit","addRelease"],l="api-",p=l+"ixn-";a(d,function(t,n){u[n]=o(l+n,!0,"api")}),u.addPageAction=o(l+"addPageAction",!0),u.setCurrentRouteName=o(l+"routeName",!0),n.exports=newrelic,u.interaction=function(){return(new r).get()};var h=r.prototype={createTracer:function(t,n){var e={},r=this,o="function"==typeof n;return i(p+"tracer",[f.now(),t,e],r),function(){if(c.emit((o?"":"no-")+"fn-start",[f.now(),r,o],e),o)try{return n.apply(this,arguments)}catch(t){throw c.emit("fn-err",[arguments,this,t],e),t}finally{c.emit("fn-end",[f.now()],e)}}}};a("setName,setAttribute,save,ignore,onEnd,getContext,end,get".split(","),function(t,n){h[n]=o(p+n)}),newrelic.noticeError=function(t){"string"==typeof t&&(t=new Error(t)),i("err",[t,f.now()])}},{}],13:[function(t,n,e){n.exports=function(t){if("string"==typeof t&&t.length)return t.length;if("object"==typeof t){if("undefined"!=typeof ArrayBuffer&&t instanceof ArrayBuffer&&t.byteLength)return t.byteLength;if("undefined"!=typeof Blob&&t instanceof Blob&&t.size)return t.size;if(!("undefined"!=typeof FormData&&t instanceof FormData))try{return JSON.stringify(t).length}catch(n){return}}}},{}],14:[function(t,n,e){var r=0,o=navigator.userAgent.match(/Firefox[\/\s](\d+\.\d+)/);o&&(r=+o[1]),n.exports=r},{}],15:[function(t,n,e){function r(t,n){var e=[],r="",i=0;for(r in t)o.call(t,r)&&(e[i]=n(r,t[r]),i+=1);return e}var o=Object.prototype.hasOwnProperty;n.exports=r},{}],16:[function(t,n,e){function r(t,n,e){n||(n=0),"undefined"==typeof e&&(e=t?t.length:0);for(var r=-1,o=e-n||0,i=Array(o<0?0:o);++r<o;)i[r]=t[n+r];return i}n.exports=r},{}],17:[function(t,n,e){n.exports={exists:"undefined"!=typeof window.performance&&window.performance.timing&&"undefined"!=typeof window.performance.timing.navigationStart}},{}],18:[function(t,n,e){function r(t){return!(t&&t instanceof Function&&t.apply&&!t[a])}var o=t("ee"),i=t(16),a="nr@original",s=Object.prototype.hasOwnProperty,c=!1;n.exports=function(t,n){function e(t,n,e,o){function nrWrapper(){var r,a,s,c;try{a=this,r=i(arguments),s="function"==typeof e?e(r,a):e||{}}catch(f){l([f,"",[r,a,o],s])}u(n+"start",[r,a,o],s);try{return c=t.apply(a,r)}catch(d){throw u(n+"err",[r,a,d],s),d}finally{u(n+"end",[r,a,c],s)}}return r(t)?t:(n||(n=""),nrWrapper[a]=t,d(t,nrWrapper),nrWrapper)}function f(t,n,o,i){o||(o="");var a,s,c,f="-"===o.charAt(0);for(c=0;c<n.length;c++)s=n[c],a=t[s],r(a)||(t[s]=e(a,f?s+o:o,i,s))}function u(e,r,o){if(!c||n){var i=c;c=!0;try{t.emit(e,r,o,n)}catch(a){l([a,e,r,o])}c=i}}function d(t,n){if(Object.defineProperty&&Object.keys)try{var e=Object.keys(t);return e.forEach(function(e){Object.defineProperty(n,e,{get:function(){return t[e]},set:function(n){return t[e]=n,n}})}),n}catch(r){l([r])}for(var o in t)s.call(t,o)&&(n[o]=t[o]);return n}function l(n){try{t.emit("internal-error",n)}catch(e){}}return t||(t=o),e.inPlace=f,e.flag=a,e}},{}],ee:[function(t,n,e){function r(){}function o(t){function n(t){return t&&t instanceof r?t:t?c(t,s,i):i()}function e(e,r,o,i){if(!l.aborted||i){t&&t(e,r,o);for(var a=n(o),s=h(e),c=s.length,f=0;f<c;f++)s[f].apply(a,r);var d=u[y[e]];return d&&d.push([g,e,r,a]),a}}function p(t,n){v[t]=h(t).concat(n)}function h(t){return v[t]||[]}function m(t){return d[t]=d[t]||o(e)}function w(t,n){f(t,function(t,e){n=n||"feature",y[e]=n,n in u||(u[n]=[])})}var v={},y={},g={on:p,emit:e,get:m,listeners:h,context:n,buffer:w,abort:a,aborted:!1};return g}function i(){return new r}function a(){(u.api||u.feature)&&(l.aborted=!0,u=l.backlog={})}var s="nr@context",c=t("gos"),f=t(15),u={},d={},l=n.exports=o();l.backlog=u},{}],gos:[function(t,n,e){function r(t,n,e){if(o.call(t,n))return t[n];var r=e();if(Object.defineProperty&&Object.keys)try{return Object.defineProperty(t,n,{value:r,writable:!0,enumerable:!1}),r}catch(i){}return t[n]=r,r}var o=Object.prototype.hasOwnProperty;n.exports=r},{}],handle:[function(t,n,e){function r(t,n,e,r){o.buffer([t],r),o.emit(t,n,e)}var o=t("ee").get("handle");n.exports=r,r.ee=o},{}],id:[function(t,n,e){function r(t){var n=typeof t;return!t||"object"!==n&&"function"!==n?-1:t===window?0:a(t,i,function(){return o++})}var o=1,i="nr@id",a=t("gos");n.exports=r},{}],loader:[function(t,n,e){function r(){if(!x++){var t=b.info=NREUM.info,n=l.getElementsByTagName("script")[0];if(setTimeout(u.abort,3e4),!(t&&t.licenseKey&&t.applicationID&&n))return u.abort();f(y,function(n,e){t[n]||(t[n]=e)}),c("mark",["onload",a()+b.offset],null,"api");var e=l.createElement("script");e.src="https://"+t.agent,n.parentNode.insertBefore(e,n)}}function o(){"complete"===l.readyState&&i()}function i(){c("mark",["domContent",a()+b.offset],null,"api")}function a(){return E.exists&&performance.now?Math.round(performance.now()):(s=Math.max((new Date).getTime(),s))-b.offset}var s=(new Date).getTime(),c=t("handle"),f=t(15),u=t("ee"),d=window,l=d.document,p="addEventListener",h="attachEvent",m=d.XMLHttpRequest,w=m&&m.prototype;NREUM.o={ST:setTimeout,SI:d.setImmediate,CT:clearTimeout,XHR:m,REQ:d.Request,EV:d.Event,PR:d.Promise,MO:d.MutationObserver};var v=""+location,y={beacon:"bam.nr-data.net",errorBeacon:"bam.nr-data.net",agent:"js-agent.newrelic.com/nr-1071.min.js"},g=m&&w&&w[p]&&!/CriOS/.test(navigator.userAgent),b=n.exports={offset:s,now:a,origin:v,features:{},xhrWrappable:g};t(12),l[p]?(l[p]("DOMContentLoaded",i,!1),d[p]("load",r,!1)):(l[h]("onreadystatechange",o),d[h]("onload",r)),c("mark",["firstbyte",s],null,"api");var x=0,E=t(17)},{}]},{},["loader",2,10,4,3]);
-;NREUM.info={beacon:"bam.nr-data.net",errorBeacon:"bam.nr-data.net",licenseKey:"6afc497fb9",applicationID:"160073512",sa:1}
-    </script>
-
-  </head>
-
-  <body>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-<link href='https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300,700' rel='stylesheet' type='text/css'>
-<link href='https://fonts.googleapis.com/css?family=Droid+Sans+Mono' rel='stylesheet' type='text/css'>
-<link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700' rel='stylesheet' type='text/css'>
-
-<div id="liveclock" class="outer_face">
-
-  <div class="inner_face">
-    <div id="date-text"></div>
-    <div class="hand hour" style="transform: rotate(451deg);"></div>
-    <div class="hand minute" style="transform: rotate(12deg);"></div>
-    <div class="hand second" style="transform: rotate(174.198deg);"></div>
-    <div class="hand month"></div>
-    <div class="hand day"></div>
-    <div class="moon"></div>
-    <div class="moondisc"></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evan Osherow - User Experience Designer - Portland, Oregon</title>
+<style>
+  :root {
+    --bg: #060912;
+    --panel: #131d31;
+    --panel-2: #0a1020;
+    --line: #24344e;
+    --text: #eaf0fb;
+    --muted: #8fa3c0;
+    --gold: #ffd479;
+    --amber: #ffb454;
+    --rose: #ff7d9d;
+    --violet: #b08cff;
+    --teal: #4fe3c1;
+    --sky: #7bb0f7;
+    /* Locally installed faces only — the page stays offline, so no webfonts. */
+    --font-ui: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    /* map + card grow with the viewport; the svh term keeps a wide, short
+       window from pushing the map taller than the screen */
+    --page-w: min(2100px, calc((100svh - 230px) * 2 + 26vw));
+    background:
+      radial-gradient(760px 460px at 6% -6%, rgba(255, 180, 84, .10), transparent 62%),
+      radial-gradient(820px 560px at 94% 2%, rgba(176, 140, 255, .13), transparent 64%),
+      radial-gradient(1100px 700px at 50% 116%, rgba(79, 227, 193, .08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.45 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    padding: 22px clamp(12px, 3vw, 32px) 30px;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    max-width: var(--page-w); margin: 0 auto 18px;
+  }
+  h1 {
+    font-family: var(--font-display); font-size: clamp(23px, 2vw, 34px); font-weight: 600;
+    letter-spacing: .2px; margin: 0;
+    background: linear-gradient(96deg, var(--gold), var(--rose) 46%, var(--violet) 74%, var(--sky));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  header .hint { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1 1 auto; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, button {
+    font: 500 13px var(--font-ui); color: var(--text);
+    background: linear-gradient(180deg, #16223a, #0e1526);
+    border: 1px solid var(--line);
+    border-radius: 9px; padding: 7px 11px; cursor: pointer;
+  }
+  select:hover, button:hover { border-color: #3d5a86; background: #1a2740; }
+  button:active { transform: translateY(1px); }
+  main {
+    max-width: var(--page-w); margin: 0 auto;
+    display: grid; gap: clamp(14px, 1.4vw, 24px);
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 460px);
+    grid-template-areas: "map card" "legend legend";
+  }
+  .mapwrap { grid-area: map; align-self: start; }
+  /* The card is taken out of flow inside its wrapper so the row is sized by the
+     map alone — that makes the card exactly as tall as the map beside it. */
+  .cardwrap {
+    grid-area: card; position: relative; min-height: 300px;
+    container-type: inline-size;      /* card type scales with the card, not the page */
+  }
+  .cardwrap .card { position: absolute; inset: 0; overflow: auto; }
+  .legend { grid-area: legend; }
+  @media (max-width: 950px) {
+    main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "legend" "card"; }
+    .cardwrap { min-height: 0; }
+    .cardwrap .card { position: relative; inset: auto; }
+  }
+  @media (max-width: 640px) {
+    header .spacer { display: none; }
+    h1 { font-size: 23px; }
+    .controls { flex: 1 1 100%; }
+    .controls select { flex: 1 1 auto; min-width: 0; max-width: 210px; }
+  }
+  .mapwrap {
+    position: relative; aspect-ratio: 2 / 1; width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(123, 176, 247, .06);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+  .legend {
+    display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+    margin: 0 2px; color: var(--muted); font-size: 12.5px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend .lbl { letter-spacing: .04em; }
+  #subsolar { font-family: var(--font-mono); font-size: 12px; color: #7d92b1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .card {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: linear-gradient(168deg, #17233c, #0b1223 62%);
+    border: 1px solid var(--line); border-radius: 16px; padding: 20px 19px 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--amber) 22%, var(--rose) 52%, var(--violet) 76%, var(--sky));
+  }
+  .card .place {
+    font-family: var(--font-display); font-weight: 600; line-height: 1.12;
+    font-size: clamp(24px, 7.6cqw, 35px);
+  }
+  .card .region {
+    color: var(--muted); font-size: clamp(11px, 3.1cqw, 13px); margin-top: 5px;
+    text-transform: uppercase; letter-spacing: .13em;
+  }
+  .card .time {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-weight: 300; letter-spacing: -.02em; color: var(--phase, var(--text));
+    font-size: clamp(30px, 12.5cqw, 56px); line-height: 1.1; margin: 15px 0 5px;
+    text-shadow: 0 0 30px color-mix(in srgb, var(--phase, #ffffff) 45%, transparent);
+  }
+  .card .time .ampm {
+    font-family: var(--font-ui); font-size: .4em; font-weight: 500;
+    color: var(--muted); margin-left: 8px; letter-spacing: .06em;
+  }
+  .card .date { font-family: var(--font-display); font-size: clamp(15px, 4.9cqw, 22px); }
+  .card .zone {
+    color: var(--muted); font-family: var(--font-mono);
+    font-size: clamp(11px, 3.4cqw, 14px); margin-top: 7px; line-height: 1.5;
+  }
+  .badge {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
+    font-size: clamp(10.5px, 3.1cqw, 13px); font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+    color: var(--phase, var(--text));
+    border: 1px solid color-mix(in srgb, var(--phase, #ffffff) 40%, transparent);
+    background: color-mix(in srgb, var(--phase, #ffffff) 12%, transparent);
+  }
+  .sun { margin-top: auto; margin-bottom: auto; padding-top: 16px; position: relative; }
+  .sun::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(255, 180, 84, .45), rgba(176, 140, 255, .3), transparent);
+  }
+  .sun h2 {
+    font-size: clamp(10px, 3cqw, 12px); text-transform: uppercase; letter-spacing: .16em;
+    color: var(--muted); margin: 0 0 6px; font-weight: 600;
+  }
+  .arc { display: block; width: 100%; height: auto; margin: 2px 0 8px; overflow: visible; }
+  .arc .horizon { stroke: rgba(180, 205, 240, .28); stroke-width: 1; stroke-dasharray: 3 4; }
+  .arc .night-curve { fill: none; stroke: rgba(123, 176, 247, .55); stroke-width: 1.6; }
+  .arc .day-curve { fill: none; stroke: var(--gold); stroke-width: 2.1; stroke-linecap: round; }
+  .arc .day-fill { fill: url(#dayFill); }
+  .arc .nowline { stroke: rgba(255, 255, 255, .3); stroke-width: 1; }
+  .arc text { font-family: var(--font-mono); font-size: 9.5px; fill: #8fa3c0; }
+  .sun dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; }
+  .sun dt { color: var(--muted); font-size: clamp(11.5px, 3.6cqw, 15px); letter-spacing: .04em; }
+  .sun dd {
+    margin: 0; text-align: right; font-family: var(--font-mono);
+    font-size: clamp(12px, 3.8cqw, 16px); font-variant-numeric: tabular-nums;
+  }
+  #sunrise { color: var(--gold); }
+  #sunset { color: var(--rose); }
+  #daylen { color: var(--teal); }
+  #alt { color: var(--sky); }
+  footer {
+    max-width: var(--page-w); margin: 24px auto 0; color: #61748f; font-size: 12px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>World Clock</h1>
+  <span class="hint">Click a city on the map for its local day, date and time.</span>
+  <span class="spacer"></span>
+  <div class="controls">
+    <label class="hint" for="city">City</label>
+    <select id="city" aria-label="Select a city"></select>
+    <button id="locate" title="Use your device's GPS location">My location</button>
+    <button id="fmt" title="Toggle 12/24-hour clock">24h</button>
   </div>
-</div>
-<div id="links">
-  <a href="http://twitter.com/evanosherow" target="_blank">Twitter</a> <a href="https://www.evano.work" target="_blank">Portfolio</a> <a href="https://medium.com/@evanosherow" target="_blank">Medium</a>
-</div>
+</header>
 
-<script type="text/javascript">
-	  var _gaq = _gaq || [];
-	  _gaq.push(['_setAccount', 'UA-719472-3']);
-	  _gaq.push(['_trackPageview']);
+<main>
+  <div class="mapwrap">
+    <canvas id="map" role="img" aria-label="World map with current daylight and night shading"></canvas>
+  </div>
 
-	  (function() {
-	    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-	    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-	    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-	  })();
-	</script>
-    
-        <script src="js/index.js"></script>
+  <div class="cardwrap">
+  <section class="card" id="card" aria-live="polite">
+    <div class="place" id="place">—</div>
+    <div class="region" id="region"></div>
+    <div class="time" id="clock">--:--:--</div>
+    <div class="date" id="date"></div>
+    <div class="zone" id="zone"></div>
+    <div class="badge" id="badge"></div>
+    <div class="sun">
+      <h2>Sun through the day</h2>
+      <svg class="arc" id="arc" viewBox="0 0 320 112" role="img"
+           aria-label="The sun's altitude across the local day">
+        <defs>
+          <linearGradient id="dayFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd479" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#ff7d9d" stop-opacity=".05"/>
+          </linearGradient>
+          <radialGradient id="sunGlow">
+            <stop offset="0" stop-color="#fff3d0"/>
+            <stop offset=".55" stop-color="#ffc65e"/>
+            <stop offset="1" stop-color="#ffb454" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path id="dayFillPath" class="day-fill" d=""/>
+        <line class="horizon" x1="8" y1="0" x2="312" y2="0"/>
+        <path id="nightCurve" class="night-curve" d=""/>
+        <path id="dayCurve" class="day-curve" d=""/>
+        <line id="nowLine" class="nowline" x1="0" y1="0" x2="0" y2="0"/>
+        <circle id="sunDot" r="6.5" fill="url(#sunGlow)"/>
+        <text id="leftLbl" x="8" y="106">—</text>
+        <text id="midLbl" x="160" y="106" text-anchor="middle">—</text>
+        <text id="rightLbl" x="312" y="106" text-anchor="end">—</text>
+      </svg>
+      <dl>
+        <dt>Sunrise</dt><dd id="sunrise">—</dd>
+        <dt>Sunset</dt><dd id="sunset">—</dd>
+        <dt>Day length</dt><dd id="daylen">—</dd>
+        <dt>Sun altitude</dt><dd id="alt">—</dd>
+      </dl>
+    </div>
+  </section>
+  </div>
 
-    
-    
-    
-  </body>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--gold)"></i> <span class="lbl">Daylight</span></span>
+    <span><i class="dot" style="background:var(--violet)"></i> <span class="lbl">Dawn</span></span>
+    <span><i class="dot" style="background:var(--rose)"></i> <span class="lbl">Dusk</span></span>
+    <span><i class="dot" style="background:var(--sky)"></i> <span class="lbl">Night</span></span>
+    <span id="subsolar">Sun overhead at —</span>
+  </div>
+</main>
+
+<footer>
+  Ground brightness follows the cosine of the sun's incidence angle with per-channel atmospheric
+  extinction, so the lit side dims and reddens toward the terminator; the twilight band beyond it
+  spans 0° to −18° solar altitude.
+  Coastlines: Natural Earth (110m). Everything runs locally in your browser.
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- embedded map geometry ---------- */
+const MAP_DATA = "skPtu@YOa@ZNt@|@Jv@KHk@g@a@k@J;nqPdq@SCJn@FD~@V~@TJe@q@S_@Ey@_@;oqPdq@SCJn@FD~@V~@TJe@q@S_@Ey@_@:}hB~AQHiJjEEx@oCbBl@xBEx@_Ab@AXXz@E\\Fn@c@~@i@`Bc@TnAx@lBd@z@A`@\\dABXJvB[jAFZgC`@m@R[`BQv@]~@Qf@Oh@Yt@}Bx@w@Ry@Is@P{Ai@Cc@c@e@u@YS@_@TWDe@]MEy@f@w@c@KkB?kEE:`ZmuA?F@P?vCfIEA~F|AHVp@SpCfKAT`@Ci@A?_FGKc@i@m@_@iCkCiBo@_C]E_@mAuAKc@Lk@?_@U}@C@u@O?:z~JcxCL?~DaBfAk@tDg@v@yAO{@`Ck@NoAxBgA@s@w@o@@_AhD_AfBqB|@gAzAk@`Ai@t@q@bB^`Bv@vAaAdAk@`B[`BA?yPAsJyDV}Cp@gBFwAi@wB]uCJsCk@cDYeAh@iAWUm@eAHgDxAeCcAMjAyBOe@]wBDyCh@iFb@iCPaBEeCp@jCp@sDTmGKuAQiBz@kBq@dBk@aAa@wBCqAIoAVcBt@oBGoDl@{COqC@J}@wAQ{C`@?|A_AoAoABk@cBhB}@tBg@GoBwBgAaCNeBj@gCnBvAp@yDR?dBcCmAwB~@\\hAaBbAgBgAgAuAEmBmCFsCLeCp@Ep@hAr@eAt@Jn@bEdAjCNdB]\\p@`BrAZj@rBbAnCDlAh@D`AtBJxBpAjBnBd@lADtBqCNm@|Am@jAkCSyDh@cBd@gAn@{BZiBh@eDDkBHNtA_@bBgAnBsC~AmAa@u@eBr@}CdAs@_Do@oBeAw@eAFaAbAuAxBiAuBiBj@yA^{CeAWiDZgBHqAY}A`@yBx@]d@qDF@rAa@|ByANgAx@qCu@_BoBaAm@mAxAaC~BmBvBf@|@eCv@yAx@}CX_A^g@rAmALg@b@GpBhAb@dAb@dDb@|BpAfDNtEUtC?fBFrAdA~Bl@nCbCpBzAsAO_DcCqEsAuCIwAp@|A`A_@jB_@jAaCp@eDMcBoBEfAaAb@zB`A|Ex@`Bh@nBfAjAGBsAmDsA~CBnBJ`Aw@?gCj@]`AP`@YjAhA\\lAb@l@h@N^BHXvD?vC?l@PhBfAJF^f@zA?`B?l@NOPI^@H`Cp@fBNrBr@X?^OJMAIUa@o@w@[{@RuATyAfBo@MQNKX?TOBWRJXCEIVIHYlA_@nAa@`Be@|Ac@xAZ^?zBYnAL~A_@fBMbAG^OPu@`@??d@lE?vI?rI?hH?lH?dH?nH?bB?fH?zG?;neGebEkAm@gC@@PrBv@fAAT[;hxFobFlBu@Cc@o@EeFHkDv@GZhBCjBAjBL\\E;~yF_aEg@]g@@YRf@r@j@GX]CE;pcHiiFt@d@nCExBYu@m@mCYwA`@c@^;fdHgqFl@@xDEZ[iE@eAPJJ;jmHcuFwB`@Zb@rCTnAWj@e@Fi@aCBy@F;lrGogF`DKhG_@`@u@Jq@dBk@lEKrB_@e@g@mEDmB^eE?uA^Vd@sBV_ATeCDqCF_DUiEGcDDiBd@Uh@|@XrCT~BK~GLjE@;tzIgsFkCN^\\zD\\rCa@qA_@qCI;vyIguFaCRxBRdD?AOeB]u@D;vlDk_Dt@~@`AtAaA_@aAR`@b@wAXm@WcB^\\fAeAOKr@_@|@h@vAl@B`AQUqAZMrBvAz@CeAm@~AYhBD`EAN]}@c@j@YsA{@gB_D}@w@uAc@o@DRX;beGmjEmB`@qB\\Gn@iAGgA`@xA\\xCWv@k@bBt@lCp@`@y@fCHuAq@MmAa@{AgAFQj@s@Oy@Z;duFcaF_Bg@}Er@iCn@Kh@yDUgB~@qFf@uAf@_B|AvDl@iF`A_DToCzA{CD\\dAnDrBxBi@|C_B`CJJv@iBz@eCl@i@XaA`Bb@fA|BYxFoAmCtAgBz@O`@nGg@tEy@xBo@c@[tCs@pCo@A\\~GNtAc@aAgA{DAmEM`@c@c@o@_CaBXk@f@c@vCo@hEa@_AWhB}@vAEnAa@t@ZrDLjJUrE]`DOrAa@iBm@lC?^eBkAwAgBi@aGYhA~@mA|@{AoA}Fi@kDfBN`AeE];hfHufFoEB}DVrCxAvBPhBjApBC~@wAAq@s@i@cB[;|~J{lFiDiAmEaAwC@iCMLjAjAb@|ABxDh@~CNfCU;t}K{gD_BG^pBwAnAf@?z@m@d@m@p@_@Pk@E]o@J;thIyvFeELmGb@kAn@e@h@`DKbD_@~EC_B]vBWFe@;|`KqvCr@JbDk@\\c@vAa@P]fBQd@u@GWiBT{@N}AHa@b@q@l@cBh@i@v@;xzJsgFoCR}FDaBZiBh@zBXtFdAzBdA?j@fGn@r@k@dFs@i@k@eAgAuAaA`B}@qIM;|oI_lFwAQiBDQn@|@n@pILzFj@vC@L_@oEk@bMJjCQiCaB}A[yG`@oDz@oDDnC}A{Ae@eBJa@n@g@b@;zkIkcFoBf@}@`B_@dAgDp@sDn@Jj@bDF_Ad@`@b@rDMjD[rBDzD`@|FLpDHt@m@fC[vAJzBoAaAIyCQmCBaCO~DWtEFlCAt@c@gFg@xC?lDYsAiAeAg@kG}@eBRp@l@}E]iCp@qBq@{A^oA`Bs@g@fAgBwAMcBN;zxHebFlBaAuBo@wBRqDKY\\|Al@wCj@PxAbDd@~AGdAe@vFkAA_@kEJ;blI_eFeCCkATvA`AzCeAa@M;xrHwnFkAl@Cr@l@hAbDHjBOAy@bDFDmAiBBwCa@kCDGM;`kH{zFeA]eBGj@UgFE_Ct@iDTaDPoA`AwB^fC\\xDjAnDDnEKjBi@Ac@oAYvD?lB_@|@m@cAk@;d}G}~FsCQsBCcEOsCe@{BDkBZkAu@cCOsDKoHCu@J_HQyEFwEDkGFuEJuDZBXrFj@pFRxATyE?jFz@`DZjDpAlEN~@RlHJgCJbAPqAp@|A`@xCZn@f@jCZMViDCCVjGz@dG[dHNrCK|DEJo@yDUp@gA}@EiGh@fC_A`DSoAe@qDW[a@jCg@j@s@qGDoAH{Cc@`FK|IDnDa@rAg@rB]Ta@;`jFwqE~@\\nBBXo@i@w@{AMmAXAj@JL;xkHexE}@f@~@`@dC]pAHfCk@wA_@eAi@iBZ{@P]P;rhE{zCa@GcCXeBh@CPp@@~B_@|Ao@;`gE_rCc@p@gAJ{AAn@f@d@F|Bk@X_@e@_@:z~JcxC{G?gH?cB?oH?eH?mH?iH?sI?wI?mE??e@a@?Qt@_@NcAFgBL_B^oAM{BX_@?yA[}Ab@aBd@oA`@mA^IXWHDHYBSKCVUNY?OJLPgBn@UxAStAZz@n@v@T`@@HKL_@NY?sBs@gBOaCq@AIH_@NQm@OaB?{A?_@g@KGiBgAm@QwC?wD?IY_@Ci@Oc@m@]mAkAiAa@XaAQk@\\?fCaAv@Q`@jBn@dB`@hB\\r@z@PT?r@_@t@i@@Hc@]TFZbANn@AhAPj@Bx@DpAZqCQ]PjC\\~@@AM\\Z]DTfAfAjAFYTC^YSt@WPAd@^d@v@nAHC_@cAr@e@JqAPh@U~@`AOcA^C~A[DK`@MbB~@jAfBZ`Az@p@Dp@b@L`@lB`Av@l@n@z@NdAQdAa@tAk@dA?j@o@rB@bADd@V|@\\Jp@KNk@b@Ut@uAl@mANe@ScAXu@lAsAf@MdBj@NCp@o@|@WnBJxAIjADh@NQX@h@UPPLd@Md@PfAAhAu@vAJfAU|@DrAVzAhAbBj@t@n@Tj@@bAEp@Q`@f@@dAUlA_@Zm@TeAz@y@`@y@p@cAdAg@pA@~@lApA[r@_@Vu@`@s@z@k@p@_@b@c@lD??h@nA?dE?bFeAvCo@IS~BHnBFPq@~@y@n@KH[v@Eb@YzAIXOJw@`BcBpAkCAUj@a@jAsALoAt@w@UqABuA^kAg@}AK{AKyAPeC^uAZm@KSoC`@u@|AWYNqA`@qA;rdNw}@QFOLYb@BBd@T^NLNXMC[Pc@EKOODSEGG@e@N;nfN{_AFJ`@DNSJG@EIIc@HYN;zhNeaABJr@CEKq@B;xlN{bAGD[`@BDFA`@CLUBC[M;~pNmdAAVJH`@QEGMIW@;dgOu{DmAFId@|@N~@Q|@[cBO;z}MctDcADi@\\tAn@bBd@r@YNm@{Ac@s@M;pwL{xE@rJ?xPaB@aBZeAj@wA`AaBw@cB_@u@p@aAh@{Aj@}@fAgBpBiD~@A~@v@n@t@e@vA_@ZuA`CqAt@}A~AE|CCtB[lEgB~AQnDc@hCFbEm@vBi@lBRSdAv@DpBTvA`@nBRLy@m@aBiB_@ZW~Bv@bA`AnCdAiAp@~AfAhBh@bB\\Xj@zCr@^l@rBj@bAG|AZdB`@pA^jD\\NQmBm@_B]kBw@{BIo@i@kC{@USiAa@OkAs@{@rB\\^Ot@b@`As@Xb@d@q@bBf@z@?Hy@Qe@~@a@`CPrAm@bAW@y@jAi@e@y@qAw@c@q@oAGeANoAo@gAFkA]Pm@v@QiAe@|@?hBT\\TlAUlCJpCWh@g@|B{@kCg@}Eq@qA?Jp@qECnA}@zBe@dAq@`Bi@fC_@w@s@qDC}Bm@Uo@gBo@_BI}Dm@{AFyCu@wCTgAj@k@SgDDBVwCPeBIqE\\_EHmALeCQuC\\mBL;twOifE}@P}@IqAXcBLHJjARjAUd@QvADVGEe@:_pGyxCjAbArAFBbBv@l@dE_@fApDr@TdEf@yAlDbAXGv@|@Mp@c@rCIdDAb@HlCi@x@RNz@bDa@`ALTj@x@PbCdAh@fAd@?Zo@|BATqAn@AGcBvBgAjDFrBL~AyApAe@zCgAPG`Gx@CpJp@BdAmAbA[pBRj@`@DWYi@Rc@rBa@j@yAv@WB_@aBFCgAsAOwALQaBP}@bBDrAWrBj@|ARp@OIs@~@aAhA@tAcAy@kAZSoAmBeBx@KgAmEmB{CA}EdAuBf@iBi@}CA_Cr@]]kCBWo@`DcA_Bo@P[_BYfAcAm@a@uJc@o@WyFc@yAi@sDT_@dBgBW_C`@Ft@_BC{F_Bd@^_ClA_F|Fs@s@iCv@oCWw@Po@v@eARi@h@aCKs@z@:{mDa`CBqJaGy@QF{CfAqAd@_BxAsBMkDGwBfAFbBo@@UpA}B@[n@e@?i@gAcCeAy@Q]HrA~@iAd@eAYwBt@~BfAjAIh@@L[Sm@bCV^~@n@t@rACXj@iAVUhAv@dBjAUv@?A}@bCi@hBq@~@m@pBeAp@eB`@QjBBd@SHoAfCu@rAx@rAb@Op@pB@:swLbGmDbAwDx@eAr@u@p@Ox@eD|@Yt@|AHW`AwA`AaAhBw@ABj@mAN\\RiBh@HZbAFVYtAKbBMlA_Ax@w@r@wA`Ck@rA\\|@^MhAnA`@t@OfBC@eI@eI;_|MlJe@^Kr@^XPy@Vg@j@_@x@i@fA][Wu@Za@Ti@Vg@h@;ywMfQt@Vr@Vt@?pA]v@[G]yALu@GOo@MAIt@w@G[a@w@c@H{@{@ASP@t@`@|@r@FNZ;sbNtO]To@~@o@`@LZZHj@e@j@_ARkAMII\\:swLbGAdIAdIxAqAdBSVZ|BBi@qA}@[XkBn@sA`EuApAGtC{A\\n@d@HTe@?i@lAq@kBc@gA@FYpC?f@{@xAQh@q@eCWs@_@_Df@Od@[~CgBz@sAiBqB{@wA?uAb@iA`@kBR;oeKxZKR?\\~@hAtATJKIa@i@}@aBe@;mbLpTHkAQc@Sa@U\\?n@p@bA;koJ}Kv@xAgA~ANl@oBzAtBJ`@bACxA~AbA@bBf@xCLc@pBj@f@{@dAEp@_@vBb@b@o@`ABpAINeCn@[n@uALwAI{A{@aAQ`AcAv@_AS_AFy@s@o@G}AZqAUs@iCe@a@a@qBsB?uAN;isKvGmB\\c@jArAi@rAGv@DdAAWw@{BC;okKzJdASRi@eBEW`@b@`@;ynKyEEv@{@FGf@BvAr@IN|@i@r@ZJf@_A\\_CSmAa@e@;c_KwAsBCaBgAQTnAbBjAP~ASdDDvALLjAyAvAu@k@yDa@Fl@j@Mj@x@vAd@_B~BPb@wApB?`At@\\d@c@o@qA`Bf@X[Mg@fAy@GaBbA^IrBClC~@Nj@]]{AN_Bh@A^cAi@aAMmAq@wCUg@sAiAmAZ}BL;}vJ`_@dCeA}ASs@\\c@^DXh@@;ezJtYaAGyAc@Lv@tCZdCK?e@oAS}@\\;qpJbY}@GWh@pBRdALt@?a@y@w@AYa@c@X;_rI`SMb@_EHUi@yDn@c@`AuCPyBz@pBd@lBi@xABfBG|AQrBe@fAIh@JtDg@Pk@zAEeA_BwBDqAd@g@F;eeIjBOdAa@v@iAFo@~@VzBBzCnB@rAsA~BqAh@{@jAqAp@iAjAkCvAsAZuAd@mAxA_Ar@sAjAw@fBoBFq@_AByCRwA`BmA`Aw@h@}AjBeB@sAbAy@rAkAl@f@pAy@`@c@@:nuEncDe@l@q@hAaC|@kCVj@p@~ABp@a@z@AjBA?}E;`sDl}AXnAXdB?bBTTD~@Ft@_CrALdA}@j@Bn@~A~BtCt@fERlBIUz@RjAQp@z@`@dBL`Bc@d@XMbBcA\\u@_@]r@zA^nA|@LbBVt@|A?nAr@ZhAaBhA_BR`@xAtBv@`ArBzAf@f@n@_@fBaAx@h@EzAOpFMh@y@CiAbAD`@c@HiBmAk@]_AHq@s@uAc@cCHy@k@SHe@n@Sa@i@l@e@VqBi@SPyBWgBYwA{@c@\\aB?{AkAaA@sAw@_B?{AXQl@mD}@eBHaBc@yAaA}AeA}@\\g@U_@BeDmBq@a@gBJWqAyAcCVy@fAg@oAqBBORwDbDqANyBhAeBd@Mj@`BvCeBZoBLmAO{AkAOwAq@Sq@x@@nAtAv@`Af@pB`BbCfC:nuEncD?|EkB@{@@`@f@rA^p@Cz@GfA]fBM|Bw@dBu@hCoBqARkCbAeCb@q@m@a@cA{Ai@eAJ;nxE|u@q@bAMfAs@h@^`Bu@nBg@hCgAMKV`@fBlBp@CdDT^]f@dA|@`A|Ab@xAI`B|@dBm@lDYP?zAv@~AArAjA`A?zA]`Bz@b@XvAVfBQxBh@RWpBm@d@`@h@o@RId@j@RIx@b@bCr@tAIp@\\~@lAj@IhBa@b@cAEBhAi@x@qFL{ANvA?n@VxAb@N|Aj@@nB_@pBeAzBy@^_A[y@p@aAJiDi@_BiBmAvC]}AwAa@eDoBb@s@oE`AY^zB~@M_@mCa@yDm@cAZaBFoBi@C{@aDeA_Di@sCTuC]qAL{B{@yBQaE_@oE]}EDcDTmCs@WYs@:uzA`MQzAHr@Sx@y@v@u@|Bf@IdCNXJ\\~@Wj@PtBJdBYPeAd@[QGjBjAAh@u@b@i@lAMTu@z@^nAM`@k@~@Il@@D]`@Cl@E|@Nj@AVFEuB`@e@F}@M{@Re@@}@vB?Gc@p@?DP|@BXx@LVv@M^L`AFd@s@V_@Z{@XiAdHAb@JZAh@LL_@YIAk@QWc@UYHa@e@u@@EZe@P{@_Ay@o@W_@@qAi@aBm@s@aAo@K_@Ac@Oa@By@KwAS}@]u@E{@GeAg@q@s@a@sA`@}@d@iAHiAR]}@MGm@JoBq@e@Ra@AMWe@IiAH_ABa@K{@rAk@J[Qm@Fw@UWh@wAbADrBg@L^b@f@Xd@r@Rl@DnAVd@?jAZZBz@LFHt@Yl@EvB:}`CfDx@qA@kJwAqBY_@aAAwAeAaCCyGkHeAsAm@}@?s@?cB?i@?A_@Am@Mu@Io@a@e@?AZHx@?r@Rb@ZjBn@nB|@~BtApCtAnBtBfCbBpAtC`BzAjAlBxBTr@VV:oyBrMnCcBDy@hJkEPI?kB[g@q@aAc@gAj@sBJq@n@eA}@y@cAaAs@N?v@a@`@eA?}BrA_@@UCWJaAF]i@yAi@i@`@cA?vApBAjJy@pAdAf@Vh@d@FLdA^f@R`Af@`@:wkAuXjAk@`@]D]Oi@?g@x@_AJi@AWd@]?y@Te@`@DIe@Yi@Jg@a@_@TUY}@m@iAuADBkK?i@sB??gEqK?cK?kK?a@`BTPMfBc@tBe@Xw@b@r@x@hAN\\\\H`Aj@rCKf@PtAf@`Bz@p@h@jAHf@n@\\\\fBAxA@mALAAq@Ja@r@g@JgAKiAl@EDTz@BW\\Gz@t@t@p@fAr@JrA{@d@THZr@RBR`B?LSfACb@PZIr@y@P[fALXl@XxA`@R^HcAf@:oiAe|@CjKtAEl@hAX|@UT`@^Kf@Xh@Hd@a@EUd@?x@e@\\@V|@Nr@h@fAjB|Al@~AEZHI`@r@b@j@d@|Bf@VWNARXpAFO[^cALi@j@Ox@y@Uo@k@H[Gw@@t@{ACaADaAf@_AIo@~@A?_Ah@c@k@cC}B}AEaCe@kEUi@h@c@?]d@YV{CcBw@mK~DoK~D:b_Fs|@It@Ff@VNY\\@ZbAQl@F|@Gl@Pt@]G_@}ALiAFc@Ul@k@Ae@~@OU[}@BuAN:`_Fkw@A[X]WOGg@Hu@MOmA?y@XYAQ`@w@AB\\m@Bo@b@d@h@l@Ul@B`@CPPd@DNW^Lf@bAXOB[:adHe|FwEWaEr@eF~AVxAxEJtG[dDe@lAgAfCScGcA;k`IwvF}Fv@\\h@rPd@uDcCqAIkAD;ypL}lFiGBgJt@lAhAnJAdDTdE_Au@cAaCS;enMmjF{FXrBf@~CIxDg@W_@yDN;atLgdF_Bg@{BImCd@KXvC@jEKPC;ckC{zFcEQwC?SXy@W}AOsCTd@NdCJxAFLNtBPjBWy@_@~EC;afAwhDvD?zBIUk@iC_@iBNk@NJZIX;efDoeFoFuAXm@}Es@kIaAkIQkDe@aEKeAf@bA\\`Jp@pHn@tH~AtC~AzC~ASrA_EpAz@FdIKXk@tD[Lu@eBSBw@eEsAzAM;s}LyfDa@~A@`Bg@dBeBnDrC_@|@nCaBdBBdAjA{@~@lARsAKaBJkBWkACeCx@aBGgC{Am@d@m@k@MY`A;uwK}bCLQ?q@q@CMuBXsAuAc@yBPaAaBc@mBe@c@s@yAbD\\vAf@vC?f@}AtBgAlD_@d@aB`@}@d@i@|@eBvAc@rC]dC@zBPpAp@u@VAv@v@^xAhB?j@jC|@vBc@vBFr@a@z@IpCdAbCNzAV|BOzA@|@s@~Ao@dBK|BJ|APlCg@RkAtBYxAKnBg@fBdBi@z@`BdAnCYbBCbAm@fBAtA]vCl@~DtAfBPf@Fr@{@`CJh@i@dASn@w@v@QnCVhCw@r@r@~E}F~BmAe@_@zF~A~ABGu@~Ba@fBV^eBrDUxAh@xFb@n@VtJb@l@`@gAbA~AXQZ~An@aDbAVn@jCC\\\\~Bs@|C@hBh@tBg@|EeAzC@lElBJfAdBy@nAlB[Rx@jAuAbAiAA_A`AHr@q@Nl@z@~ANbBfB{A|AHbAkBtBz@f@NVj@EdA{@ZC|@W\\g@|AU|@NNQfCo@rCOrAQJJ~BsApBe@tAy@gAOsAsAv@g@qCg@@UxANCk@s@[_BGOa@Tu@g@s@?]rC_@x@?|@m@lAN|Bc@ASb@i@nAEF]YS~@y@fBH\\CXTd@CV_AVa@SGoA@g@U\\Y`AQEQh@Q|@aAUYHo@`BUr@HLWhBW^{@Ho@n@Wk@_@\\{AgAy@NQqBu@fBo@sE_C}Ay@e@q@rCeAg@_AxAiAcAuArBqB{AkAxCaAOeAoAIiDg@gBa@cDz@qGVyJnBkAn@E`AlBt@bDX|LkAhAJcDhAEl@EdBaC^mAVKo@z@i@_Ae@qF|@sAWbAiAiFaB{AD}Ab@y@eArA{@o@{@fA}@wG`@w@v@|BJ?t@mAb@{CUW_AoEo@}IuAkADbBz@{BHgAa@{DAsCi@qBz@qBaAhBy@u@a@eH^iC\\kJpBaAs@dBs@@UvBI_@m@t@mA@_@wD{AaAyAiASgGXUv@~ApA_A^_@bAVhCmB|@h@`AbElCqBLg@c@mBWYq@wAo@z@w@o@aAlBIVu@oAeB`CoAqDcATgAq@As@v@f@~AkBPl@gAgDe@oEEwDx@vAsAJiBmDUqFDwEMnAs@qBaAsBAaEq@gGMa@YeGIqAT_Fs@wD@[k@_Bi@kFi@iD^fCXaFL[p@{AWcH?aFp@oAd@Xr@lBZdGv@jA\\{BLsCXyASq@~@k@Y_DOaIPWl@aLLEkAsEP_D?aDr@m@~@z@h@}BlA{Ch@aBiB_Dl@iD[aE^iA[cDLhA}AcCi@g[~@uAz@cGjAsKSgEPqAf@HhAyBZeCSqDA{DP}DImDvA{B_@pA_Am@k@}HZoEE_Hn@kCj@uFjAeGbBH|@cAVVgAoGLcE|AbBj@`DHB`Bf@R|AAjAc@bC[Tk@dBOpBJt@a@Ue@vBVk@n@v@h@`Cj@~BEyAr@y@pAm@ZKh@XXxDUvGjAvAHxCfAnCz@b@l@nCeAbGnAl@e@~Ah@dCK^~@vB`BCf@qBTLpC|ABh@rAi@h@nDr@`@pBtCVZdBnCzAd@cAh@qCv@}Eo@iCsA{@Co@{CUqD}BmDeBsDoAoAmCxBHz@pA|FlBpA{B`G`@xFfDqA|@|EXzCHGgAzCOzBp@pHQfI\\bIbE~JjF}CJq@|@_BT_Aq@mBFoClBCrAlAbBFvBl@~CtCnC`@dAfCrBdCrB`Ax@bCx@~@@|@o@dCfAN`@;hkU}bCLQ?q@q@CMuBXsAuAc@yBPaAaBc@mBe@c@s@yAbD\\vAf@vC?f@}AtBgAlD_@d@aB`@}@d@i@|@eBvAc@rC]dC@zBPpAp@u@VAv@v@^xAhB?j@jC|@vBc@vBFr@a@z@IpCdAbCNzAV|BOzA@|@s@~Ao@dBK|BJ|APlCg@RkAtBYxAKnBg@fBdBi@z@`BdAnCYbBCbAm@fBAtA]vCl@~DtAfBPf@Fr@{@`CJh@i@dASn@w@v@QnCVhCw@r@r@~E}F~BmAe@_@zF~A~ABGu@~Ba@fBV^eBrDUxAh@xFb@n@VtJb@l@`@gAbA~AXQZ~An@aDbAVn@jCC\\\\~Bs@|C@hBh@tBg@|EeAzC@lElBJfAdBy@nAlB[Rx@jAuAbAiAA_A`AHr@q@Nl@z@~ANbBfB{A|AHbAkBtBz@f@NVj@EdA{@ZC|@W\\g@|AU|@NNQfCo@rCOrAQJJ~BsApBe@tAy@gAOsAsAv@g@qCg@@UxANCk@s@[_BGOa@Tu@g@s@?]rC_@x@?|@m@lAN|Bc@ASb@i@nAEF]YS~@y@fBH\\CXTd@CV_AVa@SGoA@g@U\\Y`AQEQh@Q|@aAUYHo@`BUr@HLWhBW^{@Ho@n@Wk@_@\\{AgAy@NQqBu@fBo@sE_C}Ay@e@q@rCeAg@_AxAiAcAuArBqB{AkAxCaAOeAoAIiDg@gBa@cDz@qGVyJnBkAn@E`AlBt@bDX|LkAhAJcDhAEl@EdBaC^mAVKo@z@i@_Ae@qF|@sAWbAiAiFaB{AD}Ab@y@eArA{@o@{@fA}@wG`@w@v@|BJ?t@mAb@{CUW_AoEo@}IuAkADbBz@{BHgAa@{DAsCi@qBz@qBaAhBy@u@a@eH^iC\\kJpBaAs@dBs@@UvBI_@m@t@mA@_@wD{AaAyAiASgGXUv@~ApA_A^_@bAVhCmB|@h@`AbElCqBLg@c@mBWYq@wAo@z@w@o@aAlBIVu@oAeB`CoAqDcATgAq@As@v@f@~AkBPl@gAgDe@oEEwDx@vAsAJiBmDUqFDwEMnAs@qBaAsBAaEq@gGMa@YeGIqAT_Fs@wD@[k@_Bi@kFi@iD^fCXaFL[p@{AWcH?aFp@oAd@Xr@lBZdGv@jA\\{BLsCXyASq@~@k@Y_DOaIPWl@aLLEkAsEP_D?aDr@m@~@z@h@}BlA{Ch@aBiB_Dl@iD[aE^iA[cDLhA}AcCi@g[~@uAz@cGjAsKSgEPqAf@HhAyBZeCSqDA{DP}DImDvA{B_@pA_Am@k@}HZoEE_Hn@kCj@uFjAeGbBH|@cAVVgAoGLcE|AbBj@`DHB`Bf@R|AAjAc@bC[Tk@dBOpBJt@a@Ue@vBVk@n@v@h@`Cj@~BEyAr@y@pAm@ZKh@XXxDUvGjAvAHxCfAnCz@b@l@nCeAbGnAl@e@~Ah@dCK^~@vB`BCf@qBTLpC|ABh@rAi@h@nDr@`@pBtCVZdBnCzAd@cAh@qCv@}Eo@iCsA{@Co@{CUqD}BmDeBsDoAoAmCxBHz@pA|FlBpA{B`G`@xFfDqA|@|EXzCHGgAzCOzBp@pHQfI\\bIbE~JjF}CJq@|@_BT_Aq@mBFoClBCrAlAbBFvBl@~CtCnC`@dAfCrBdCrB`Ax@bCx@~@@|@o@dCfAN`@;nqPo~EKCuA?oC\\FJfBV`CDlBDP_@_Ci@;oqPo~EKCuA?oC\\FJfBV`CDlBDP_@_Ci@;ogBunCYWgAT_@BKRO@?Fo@VgBCR`@lBPfCx@v@SUo@jB[QS}Aa@LK:xuFwrAm@EcA@AXlBNDe@;brFosAoAj@PfAPKAs@j@g@@K;jsFwmA_@@a@rA?x@VDXy@b@]S}@:f~D~`DwBy@sAV}@g@oAj@\\b@fC\\j@c@tAl@p@m@:in@_xFe@a@sCC}Bb@gIhAzFf@v@hAtAPn@rAvBBvE}@yAc@rC[bEsAlAoAqGc@u@b@mCA;e`BkxEhDf@nAHi@eA~Bg@zC`@p@fA|Al@jBY`CDnBu@z@Z|@BL`AzDOZt@~A?`AfAbBlBxClCc@`@`@f@bBA~@|AEbC_Ap@`@tBrAbAj@x@`A}@dErBdCVhCq@b@kB\\gF{A_AgGsAcEeBwDkCoFaEgDiAqG}B{Ek@cDDwCsAuDDsDSyHfA`CZmB|@;stAeyFrCt@`HJdHOP[nCAlBm@uH[oCVeB]{FXcE`@;glAirF|Eh@pDWeAYz@_@mESg@d@oCT:bqCeaGoI{@}IB_Cc@aJI}WJqRnAxDd@|JBxOHq@PaJKmHb@aE_@qAb@jBx@}Fc@eNg@iHRy@h@vKfAv@V~HNeFDrBfAnA~@AnBwB`AzCBbD^wDr@WtAhBF_CtA|EFsBf@^b@lCLhC@{BbAAj@dEi@r@XgCXaC|@e@nApDPjAe@zBy@a@bArBt@gGBiCBjGvAnGnAdH`@lB?fBd@hChBvEdAbABdCVnCVrA|@@dAp@`AbDnAg@lAj@pAr@`BjCDrCqAfE?`Bu@`AaBlD{Bp@aALyAhC{Ac@iA`Aa@aBuBuCe@g@g@SmApB`@t@NxALxBa@FaAg@u@}AAkEXjD}@xAa@bBLrAYoB{Az@e@nAeAvBiB~Be@Ai@jGy@tEGhGBrFFrB_@lD}@eG_@iEEjLY`Fg@Mg@yJo@oJo@e@c@lGc@wAg@wIeAqCIf@k@kF[sHOqH?mB^gGw@oFd@kCFoE^lFu@Mi@:mvE|vC_A^}AJCRZj@xCF@u@Mi@GS:oeKxZKWuAUeAC_@Ke@Jd@XfBj@rA\\?]JS:ar@hxAo@q@g@ZOh@m@F}@Pu@EyAs@?qJYN{@|AH|@U`@gAIq@k@o@]Wo@q@Wi@Jo@\\oAB_AWI]Qo@u@G]e@a@aAyAkAmCgAg@?o@Pa@Ku@Ho@jCYdAPnBGb@p@Q\\FFZZd@?`@{@t@y@IUk@kA?XfAJrAXl@bAp@RLh@r@Zp@v@fApBfBdAz@jAj@fBf@p@BLZz@Mp@PjBQ|@Jf@EfBf@tANz@d@l@@h@c@`@Aj@k@BLL[Ay@`@aA_@S@kA`A}Ap@sAfAaC;qyAnyAj@_@l@Tt@d@t@~@kAjAa@IS_@u@OQ_@]o@`@]:qyAnyAa@\\\\n@P^t@NR^`@HjAkAu@_Au@e@m@Uk@^:~lJudBoBG_CIHRwCn@cFdAeE?oA??i@mD?c@b@q@^{@j@a@r@Wt@s@^qAZ_AmAqAAeAf@q@bAa@x@{@x@UdA[l@mA^eATg@Ad@tAPfAFdCHp@Qt@_@n@SlAaAhAUx@g@p@iBXi@h@wA[kAIiAQ_AQ}@g@Wy@GsAQ]cAYiBWwAB{@GWR@p@t@x@V|@QNLj@XlAXYR@R@`@z@RKHB?NzAA|A??v@l@?e@`@c@VKROF@`@~B?n@nAMRJT@\\pBkBr@_@nAYx@FnAb@p@HdAYjAQzAm@jAMnBo@rAm@X[v@EdB_@h@k@jBy@p@}@Vq@a@IH[UYAa@`@m@He@`@s@tAaBdBmAn@_AtAg@PWM}@p@Wz@o@VeAt@Gx@s@l@q@D]r@kAb@kAAg@hAe@^Bx@[Nf@On@IjAa@f@iAdAQVMDM`@Q?S~@]XU`@}@r@a@zA]j@Yn@Er@o@Bg@j@c@l@@Ph@b@N?Z}@~@w@hAo@p@YAiALu@n@]bAk@LJVY|@Wz@y@GGi@Dc@e@Ck@lAgAx@[b@}@d@aAl@oAf@yA:`sDl}A_AIcBjAe@AeB~@oAt@w@bAh@n@Yv@h@~@pBv@hASt@HzAi@bA@z@w@E_AUU?cBYeBYoA:xeDnhBXw@i@o@v@cAnAu@dB_Ad@@bBkA~@HcCgCqBaBaAg@uAw@AoAp@y@p@RQy@My@?w@b@Qb@Nd@CJe@H{AP]bA[f@RhBQEgCZw@]UHw@[k@QmAV}@t@[Hg@My@~DCd@sB[A?k@R[By@x@]~@?f@[bASf@e@nBOjByAGaAJe@IkA`CPt@b@tAh@V\\p@@hAGx@Nj@KEwCpAz@vAAd@u@`AESi@v@}@f@yAYQ?i@{@]Hu@Ya@Em@sBcAqASKMyABm@qGAk@Ny@j@c@?gAw@OSHCe@x@I@_AcE@_@a@[^Sz@QMw@t@mAEQ_@iAUi@QKi@gA[DUrAGN}@EcAl@YSGiAJmAX]WgAOoBe@c@e@L[s@CWTLj@c@NUl@Zb@NrAYr@Gl@{@l@q@DIS_@Cm@Q_@Yw@FWCu@FISPSI]i@Hm@Iy@Rk@T][UBMZo@Ee@e@_@iAy@{Aa@CYv@u@lDu@NCdAjApA_@\\oDNCbBkAaA}Bb@eD|@o@x@Nv@sB_@aEt@uCCsCpA_CnBkAZuABc@^a@~BOz@d@dDr@~@jCjC~@pBhAtAX@ZhAGxDZxCH`A^f@PdCdB`CNfBpAh@T|@lBAzCf@fAj@nBZrBnAtAbBLhAOv@PbBTp@dAt@nBnDvAnAbAl@l@~A`Av@:fxEfa@iAFq@AW]uAi@u@c@aCQHjAKd@F`AkBxAoBNg@d@cARg@Z_A?y@\\Cx@SZ?j@Z@e@rB_EBLx@If@u@ZW|@PlAZj@Iv@\\T@_@|Aq@zAAlD\\n@vA@t@f@tBNSpBCf@nAx@gAbCWpAxAfALf@iCt@oB_@aBr@i@LgAp@cA_AkBh@sAUa@Pc@g@q@AuACeAUa@tA_D:lyElLxACJLpARrBbADl@X`@It@z@\\?h@XPg@xAw@|@Rh@aADe@t@wA@qA{@DvCk@Jy@OuA~CT`@BdA@tAf@p@Qb@T`@i@rA~@jBXr@r@VbBw@Fi@dEcBrDmBjA}@h@qAO[rAcCbBwD|AgEf@k@^iAlAaAfAg@a@m@n@}A]eAoA_AKh@ZVAb@g@Gi@Ji@p@w@i@QaA}@wAwBg@mBgB]_ALkA[IaAn@_@l@m@Xy@fBkALu@[c@P{@GmAl@`AdB]@q@t@:~oE}BPLR{@Z_@^`@bEAA~@y@HBd@RIv@N?fAk@b@Ox@@j@l@pGp@u@\\AaAeBlAm@z@Fb@Qt@ZjAMx@gBl@Y^m@`Ao@ZHh@Wp@a@ZNrAMVi@R@bBy@L_@e@EBq@Wc@o@Gi@}@g@s@d@WSy@V{AUYNuAf@s@Kq@_@FS]Vy@KMs@@kAeAg@IAa@QsAy@m@}@AGUmAHoAs@e@Uo@o@c@DYXR`@~@PVp@f@ZZb@JfAZx@s@FKl@UTGf@Jb@CTWFW`@_CGy@JgAtAg@IgABw@Ic@NPt@T`@FfAS`A[\\CTp@p@c@TYb@]`B:vpFaZJLWx@R\\^GJp@`@]Ru@WYXEPa@p@[j@DRb@f@VTBHRo@v@ZJLLl@DP{@JP`@ERg@h@GXKh@?@TJMCSGS@QMKRO@g@g@Gc@b@@Rg@BGG[Xq@Gi@Y{@Sa@]w@DBHw@Bk@P_@\\e@Z:|`G{\\f@FAf@SNLJAPFRBRt@URUIQBUZWd@Q`@MF[XQEZRVT[^ILS?]M_@ZMUQOMaAXUK_@FQR[FWUYt@e@f@o@j@:ldGea@VTZGPS^GTJ`AYNL`@_@l@g@Ta@h@_@p@k@IOOLGE_@CKWM?@q@WAS?UY]RIKQKc@[ASG?MWIAQNSBUKW?c@MKMc@@HHBTIb@Vb@Hf@Bj@EXAj@LHHh@EZRVCZON:xbG{m@b@AJLb@LV?TJRCPOH@LVF?@Rb@ZPJHJ\\STXR?V@Ap@L?JV^BN_@^GGg@LKREj@JBM\\OTS\\GUYFSEQo@[m@e@IBUQ[AIFOCm@Fm@A_@KKI_@BWFYASIm@LO@]R[Tc@L[Z:fvGal@]FUR]NCLk@KSDMJFf@HVx@Ab@Ih@Sv@EZUCMa@YQIBKUE:d_Hml@A]KULSo@oA_C?Aa@NGJSb@Wd@a@m@??w@}A?{A@?lAFpB]?_@PGO]Ll@d@n@ZDPGRTXTDCJPH`@XBLp@Q~@?l@Sr@i@:puGsv@?OICSJa@{@SA?LS@@XNj@GNH`@EHJp@RZP@Pb@\\?GqB?mA:x|DgOMZb@d@nBd@fAN\\VlAYhAKRFm@XDbAO|@sAFETfAZJh@h@PhATP^lADv@u@\\aBXc@b@Uq@q@BUZ]RaAGgAUa@Qu@b@Ov@HfACf@HfAuAx@K~BFVa@VGBUKc@Fg@TUJm@r@G[y@KgA[c@g@[Wq@_AQ@Vx@J_@j@@t@j@x@e@lAk@EUgA^c@BiA{Bi@Lm@c@_@c@dAeA@_Av@C^yA@kBIw@j@mAJu@]AY{BEwBArA\\a@n@oADiAp@QnAq@Ag@VnAx@Fb@a@d@VP|@NAl@ZZcAjA:toD}DVBv@G^Xl@P^BHRp@Ez@m@Fm@Xs@OsA[c@Tm@b@OMk@VUr@BbAkA[[@m@}@OWQ`@e@Gc@oAy@aAb@}@`AAp@e@Bu@n@g@`@NxA|@XEVPr@k@fA_@?Mx@{@tA:jiDgFx@Sl@Hh@IH\\QRHRt@Gz@uALy@^?j@gAQs@DW}@YOyAwBRIQoAEkBXr@tAGbAg@z@Pj@Fj@Xh@:l`D_Lx@zA^hAd@d@n@DL[TC\\Zj@UYi@Gk@Qk@f@{@FcAs@uAa@JiAViBrAOf@;iRqyCo@XoCPp@bALfAXPl@IAXfAv@@j@o@Ma@h@B\\]b@b@^YjAw@LJh@zAx@bE[pC^Jz@rBLnBm@b@TvDm@f@e@s@{@QgEdBgBhAq@xCg@HgAaCUgDX^qB_Bj@gFmA]qAwASM`@m@@m@f@eAn@s@GwAl@UF[A;iZedCaAg@OtA`@lAj@SVcASc@:pjFNMjA\\~@lBfBvBf@|@vAP`Av@h@h@q@h@Kf@F@c@[WJi@s@iARk@d@l@z@k@S[PyAc@OQ}@e@_AFg@w@UcAg@cBx@SAWh@sAL[Oq@`@i@V:bnE{x@q@HQRVVjA?x@BDk@MMqA?:jqFyx@aAHu@VOZdA@\\Nv@Ox@c@KWi@EW@:``GmgAuADmA@}A`@g@b@}AKa@VuA|@}@l@_@A{@RFZiABkAh@JT`ALbABbAGnCHcAw@h@Y~@E`@[Vy@v@B|AY\\U`CO`@Qc@Y`BCfAr@f@?NVn@Jj@Iu@]Sc@m@Us@SiAIYI:o`BpdAt@I`@Jn@Qf@?~@m@lAO\\}@?c@h@IpBmB\\y@TQd@oAoBH_@Ja@Aw@_AuAsAc@EKc@y@g@kAMEd@sAAm@TUVm@Fs@^?|BPdABhAO\\Jx@LHZfAfBpB:_{A`dAlCfAxAjA`@`A\\d@t@FPn@H\\~@VnACn@]h@Kp@VVn@n@\\p@j@fAHTa@I}@z@}AXO?cHaBACcJiACyCc@e@h@_Ag@]?w@UQFe@nAUP]x@qBlBi@H?b@]|@mAN_Al@:e}@jlA?pJxAr@t@D|@Ql@GNi@f@[n@p@hAkAd@gAVaBVgA`@yC@wBJu@f@i@p@qAt@wBT_AnAaBDkAo@Q{@Q_AB{@j@OEsKEeAn@qFNwDi@qAU_ADg@T?Fv@T\\?~@f@d@i@xCb@hABBbJ`B@?bH:fs@oi@f@mAp@a@k@So@eAWs@a@_@q@Ho@Uw@Ao@\\aAX{@hAcAbAC|@Sx@c@ZId@D^LDt@GFHT@fAWn@?vDCZH^At@NNmAyABWOQ?e@Ui@Rk@@k@UR]`@P\\Af@W^@TVlB@:~b@{e@E_@He@b@[Ry@B}@_@QQy@_@CcAZy@Se@FOUoKAUeANKp@oLn@oLyCAqIxEoIxEWn@}@Zm@NA~@mBIAdFv@bAF|@xANfCFb@b@~@B~@?XSt@L|Ah@R^jAj@LXh@Rn@MZXLbAnApAA`@Zh@Gx@h@NTJNi@\\HNAP\\lA?ZOJH^]E]JITFC_@SYf@i@JYTURCVL`@LXTj@GZYNCXLN?Dc@:ht@s`AUa@gK@RqCWq@}AI@_GgID?wCwJpFxC@o@nLq@nLOJTdAnK@NTd@Gx@RbA[^BPx@^PbAcAz@iA`AYn@]v@@n@Tp@I`@^Hu@[o@M}AJcBJq@Iq@Xm@r@k@:mGqRrAJVeACcFRUBo@`@c@\\]Ks@a@KSi@q@IU]_@]c@?mAx@B`@Ux@Rf@IZn@|@\\\\R~@A|@B`D:mm@mfAWzCe@X?\\i@b@Th@d@jED`C|B|Aj@bCi@b@?~@_A@Hn@ZDB^P@bAmBVClAv@lA[t@EZLx@Cz@h@p@BxBs@l@Vr@Ad@e@bBc@jBJXRLx@Zf@DxAlAy@b@?^\\AcArBW@o@v@_ALm@Go@_ACc@c@gCGyAOG}@w@cA@eFmCk@aHcEuI_E}Cj@w@t@gAc@:mGqRCaD@}@S_A]]o@}@H[Sg@Ty@Ca@EyA[g@My@YSkBKcBb@e@d@s@@m@WyBr@q@C{@i@y@B[Mu@DmAZmAw@WBcAlBQAg@f@JPB^rAlAZ~@Lr@RTRdAt@h@Np@Tf@Hh@bA`@v@i@d@@z@x@Z@n@~AXdAfBb@d@Cd@TnAAt@}@^iAfA_AhA?vA?:il@eg@g@~@E`AB`Au@zAv@AZFj@ITn@y@x@k@NMh@_@bANZp@dBVPFjAIh@F\\o@t@G`@c@r@m@^Cl@K\\Ft@nAWnAY|BCJEz@Jz@Kn@DbDAOoAf@aAl@ORm@XMA[YeAo@_B[A{@y@e@Aw@h@cAa@Ii@Ug@Oq@u@i@SeASUMs@[_AsAmAC_@KQf@g@C_@[E:yAka@Jr@]\\a@b@Cn@STBbFWdAnATTc@X_AFq@UyAXc@HmA?iAf@q@E_@wA@:Ama@D^g@p@?hAIlAYb@TxAGp@Y~@Ub@zCx@v@`@xAZxA[Ee@j@wAYoBi@sAXmCLkAAw@mDCk@D_@Om@F:`X{^KI[NmA?Q]O@]IOh@UKi@Ok@TQ`@m@Ra@Wm@CeAXYlCh@rAXnBk@vADd@l@@bAS~@@vBNbA\\bBb@RAGqAIM@e@j@i@^GZYUm@Ho@C[O?Ek@FSIMc@KVoAVi@I_@SG:xi@if@o@?gAVUAGIu@FMEEb@O?YMOB[Xk@FYUa@MWMSBUTKXg@h@RXB^UGKHD\\_@\\RFH^Wh@WnAb@JHLGRDj@N?ZCRh@ZARSEg@h@}@XJR@ZD?e@NYC[Ti@Zc@nA?VPX@PTJZr@j@j@{@f@e@VMXSJk@LUZOk@o@]@YQU?OMF_@IIAa@:bs@ue@u@O_@@[IwDB@`@HHG^NLT?XP\\Aj@n@t@i@h@EV[AO^UDS:jY_WBZIn@Tl@[X_@Fk@h@Ad@HLFpAX?dBo@zAkArAu@bA_AW_@E]k@u@o@m@SAYKi@|@Df@SR[@Si@[B:jh@yZs@k@K[QUYAWQoA?[b@Uh@BZOX?d@[En@l@j@t@D\\V^XGfAg@r@u@Pc@JiA:zOm_@Fy@[i@@a@oAqAMcA[Yo@Li@SMYkAk@S_@}Ai@u@MYR_A?Fn@Ml@w@~@An@sBV@bAT\\p@HRh@`@JvAAl@G^Nj@ElDB@v@MjAdAYl@B`@Vl@SPa@j@U:qtAkO`@J~@ChAId@HLV`@@d@SnBp@l@KLF\\|@hAShAI|@e@rAa@r@`@f@p@FdA~@EbAOz@r@r@|AJ]Bm@l@_@b@s@Fa@n@u@G]Hi@GkAWQq@eBqAGSYO@WV}Bg@k@e@s@c@Ha@[I_BD}Am@gAkBs@i@}@OKh@y@~@?f@Nh@E\\a@\\kAj@w@f@?^cAr@i@j@Wz@kAd@O^:ux@}IDz@\\t@R|@JvACx@N`@@b@J^`An@l@r@h@`BApAV^x@n@z@~@d@QD[t@A`@d@XId@a@\\Nf@j@pAiBkAw@d@aAa@WcAKGm@s@n@yAD]o@KaAHmAn@{@k@sBXShAFZs@Gi@}BBoAXoAVGu@s@}A{@s@cAN_AD:gb@aFo@E{@J{@KKDFh@[r@iAGYRj@rBo@z@IlAJ`A\\n@xAEr@o@Fl@bAJ`@Ve@`AjAv@fBeB`AqAz@eBAa@U_@WgAUiA_@EqC??wB:c]cFcD@?vBpC?^DROa@oB:a_B`Yi@Xg@N_APw@\\o@j@WrANZRnAQrA\\`@^|Au@XnHpAIdAjALx@f@Jb@b@DtArAv@~@`@@^KnBIPG?Gf@U~@EpAT`A}@bAqAE}HoE@Fc@Mc@Po@Ko@H_@a@BE\\m@A_AHa@j@oAL{@_@Ut@mALc@h@i@t@kA@FkBZPdAe@XQKeBQuBVk@]_AYKeCOg@H:keBz[aBPSZa@l@[fCZjA[`Ca@Ac@^i@hAI~Bj@R\\dA`A}@FeAUm@Dg@f@YZHv@o@t@Y_@}A]a@PsASoAO[VsAn@k@:_kB~b@kAGwBZYKeACa@]{@@mBe@oAy@Oj@BbBKvACzCQp@\\dAf@dA|@|@zAd@pBn@nBjBd@PdAfAh@TFfAo@jASx@?\\QC@`BNl@UNLh@h@b@pA`@vBt@j@b@Gh@YFFr@jA?Hk@Lm@Fc@QoBXeAn@kCgBqB[gAMIKy@N]CiAQeA?}Br@_@l@GTWl@UrA@De@HeAoHqAw@n@[Ig@XEf@Tl@GdAaA|@]eAk@SH_Ch@iAb@_@`@@ZaC[kA:gcBprATj@x@Hz@u@?a@[e@G[]Gq@PMl@Ij@:sg@|Mb@TPV@j@XHXiAg@k@]Oe@`@;oe@`Ri@M[@c@KeH@YhA[z@W^e@r@aAG_@Mw@LMWYy@}@CEQq@?Fb@wB?A|@Sd@Lz@G|@a@d@DtBWGk@@}@Om@DI^Jn@Qn@Lb@Gb@nEAD|HcApAaA|@vDh@pFOdAo@rKDNDz@k@~@Cz@Pn@PH}@MwAa@{AEk@_@yAWg@y@aA_@k@IiADw@\\c@X}@V{@CS_@g@\\_BTcAp@}@IS:e~ApFEd@UVA^XRd@t@b@b@h@BDwBXm@}@F]y@s@F:snBeeBP\\b@MRbAWHXLBXo@KAd@p@~CHYv@qC]_@FE[o@SiAMYAAa@@IQYAAh@LLA@:}nB_gBX@HP`@Ac@oAq@gAAAk@BQf@v@d@Vt@:yyC~e@Yh@Y`AOvBYl@Hn@P\\`@y@PZQjAFh@ZTDtAf@rBp@hC|@|Dd@hCj@rBpAVvAh@v@YnAc@Zs@DwAb@oAFgAQgAm@Q?a@o@iAG_ATo@R}@F{Ac@w@K_Aq@Cw@Se@Qk@Aw@w@qA}@]q@Lk@k@Ju@eAA{@a@k@a@j@:smBkaBn@JCYYMVIScAc@L?|@L\\:fs@oi@mBAUW_@Ag@V]@a@QS\\j@Tj@Ah@Sd@TP?VNxACKk@:s\\u}Ah@sD|@g@@WnA{@HkA}@w@WqAN_BSq@kBi@gAJBr@sAe@GRp@p@?l@a@VLtA~@p@Qv@s@@Wl@e@NBlAp@Z\\^dAd@Kh@Fh@p@V:bZstAAQ?G@uBaDiAcBOqAYe@q@sBg@EiAy@Gk@e@cCOQg@XSb@iBD{@b@_A_Bw@kBO}@i@_B]iDQeDGq@L}Ae@kBAg@VcAERp@O~AVpA|@v@IjAoAz@AV}@f@i@rD_@vAEl@PpAGl@Lt@I|@f@h@y@hACh@c@v@o@QmAl@k@|@tI~D`HbElCj@lBH@_Al@O|@[Vo@nIyEpIyEvJqF:anBgdBQ]oBd@cEiBg@xBRLfEr@cBbB`@NN`@jALVb@h@\\nBOBMq@_D@e@M]?}@:e`DwjAQECZmAOqA@{@BeAcAiA_A_A}@Q`@MnAr@?F~@QLl@R?h@Zf@Bh@RRjHq@d@eBBU:w}CklADgA[s@YK_@^?x@Tz@XD^S:}tCu|ASj@FV_@hAfABVo@xAIiA_BcAF:oyBocBf@yB{EgBe@wBFiAu@Wq@_Ak@MsBJc@Xo@Q_AvBaA\\Gx@p@b@VlAeA|AyBv@q@jANfA_@?Ar@u@t@x@EbAGhA~AvDGzGgErCgAvBY:okD}eACi@[g@?i@m@SPMG_As@?k@bAw@b@iALy@Pm@v@Y`@c@J?Tb@z@NZh@^d@dAj@ETVNp@KbAFJl@?~@b@Fp@VR|@?f@VAh@n@Zv@I`A`@n@B^cAlAeDkHcBaAgEl@eA;ynDkoAPa@[a@KHFf@LP:qiOtp@}@v@^L`@k@CY;ghO|o@LYBmAo@^QnAZKRB:q_Iae@VyB_AqAaCS}ALqAf@m@eAwAd@W`AJvBfDlAi@z@fBFtAf@rAOf@s@r@eB:ygIsk@|AM`CR~@pAWxBxAm@rA@MoAvA@FlBt@pC^vAEfAaABg@xAQvAw@v@{@Js@r@^f@`AJFq@pAk@PPd@e@Pq@t@w@n@o@Nx@Ru@K_A]_Bo@eBu@}Ad@yAAm@Jw@`AoAVq@a@Qc@wAf@aA~@gAn@wAi@Qm@kBeAEy@i@y@Wi@^Ez@cABVhBAvAiBy@]Ny@ASa@kADkApAE`BoAtABtA^j@:qnIkk@vAe@l@dApAg@_@k@CuAnAuADaBjAqAjAER`@x@@\\OhBx@@wAWiBbACD{@h@_@Sc@uAaAIVs@@LqBs@My@lAk@zA{B?e@vA~@XZb@wBz@qAtB_AvAkAdAWdAPbB:{wHy~@x@Vx@h@dADl@jBh@Po@vA_AfAg@`Ab@vA`@PWp@aAnAKv@@l@e@xAt@|An@dBHiA]kA`@{@GkBf@s@^wBP}Bj@qA`Ap@nBdAx@G|@Wc@{BT}AlAqBKc@x@MfAqADoAc@NAgAo@WHi@Ua@CgBmATm@qACo@w@sABy@aCcAgAPF}@a@QFe@{@G_@z@k@VCjABpA~ArAJtBiBOWzA_AR\\pAiAd@k@PgA[Cf@tA`ARb@:aeIw_@uAg@gBGh@{@gDmAKwBVaAQcBVeAjAeA~@wApAuBvB{@[c@_AYd@wAzB?j@{Ax@mAs@WoA?aBKsAu@q@d@yAPNx@o@f@cBXbCtArA|ATdAkAhB}A`CyA|@}@nAm@xDLnDrA`ApB~@pApAzB|Ab@_A[cAhAw@:gwKocCMPd@Ej@`@\\`@CfAr@TPPb@ZbAPh@XBj@JHg@Ny@j@NVh@FdABf@l@j@CDHp@SJPZHBSXGXOYk@WKFQWu@DQx@In@YqA_AmBu@eAgAm@^uABLu@yCi@g@w@_Ax@:iiK}tBEIk@Bg@m@eACi@GOWuAtBW`A?pBb@v@zAPnAh@xAHHw@QiAj@gBiAQbAsA:gqGayCgBQ_EuAwCm@uA\\gB@cAl@cBBoCXaBeAh@{@gBeBoBf@yAJuBXSjAmCf@}AQ}BKeBJ_Bn@}@r@{AA}BN{AWcCOqCeA{@Hs@`@wBGn@hAfAbBYh@w@McBNkAc@oA^{AdAJ`@lAIpCJdA\\hA`AvCd@bBt@dBUv@Gt@~@_@d@O`@bA`@fAr@tBb@tCB~C`@tBt@j@]vB?rC}@bBMbCLlEUnB@x@{@l@{A|@KvB}@dCMvBOb@k@g@sBdAqAlCc@rAu@XeA:coHiwAGd@`@PG|@fAQ`CbACx@v@rABn@l@pAlAUBfBT`@Ih@n@Vt@}CX?P~@t@s@]y@m@Cm@uAx@OzA?~AMFcAn@EnAi@b@bAgAr@|@d@Tb@}@XNz@a@jAOpALb@dA?xBREjAt@x@nCbAnBtBjA|@`B`A?l@p@VxAb@n@D\\jAU`CCrAh@|A?hDr@Dl@jA]^xAZ`@bAf@\\|A}Al@kCf@cB`@o@t@_BV}BP}@xAiCh@_E\\_C?yBR}AnCz@fAK`CwBo@e@\\e@rBuAaAaA{E?RuAv@q@HmA`Ak@mBgBsBDgBgB}@eBaBcB@gAuAy@nAo@b@cAb@wAq@i@wCVoBO_BsAkBtBHpAe@p@@r@fAM[lBaB~@kCdA~@j@f@|AaBd@}Ap@aCv@iCJy@r@kAFwBVsAAKg@L}@Gk@}@SGlAARyAd@_AOsAFqACE}@f@_@oAK{AiAqB_AsAVgAi@m@|@`@h@kBN:s`H{cA@fAb@OEnAZs@Dq@Po@h@y@zACGf@\\v@j@SLPZId@INqA`@kAO{@|@YUc@}@e@fAs@c@cAoAh@o@DGbA_BL{A?y@Nl@tAl@B\\x@u@r@Q_AY?u@|C:q}GyuAg@^D|@pABrAG~@NxAe@@SaAiAu@YeAVu@@k@X:krGcvAFj@M|@Jf@rA@vBWjAGx@s@hCK`Cw@|Aq@`Be@g@}A_Ak@g@WoA\\eB`Aw@La@n@mARoAj@qBTsBH:grF}mB~ArAnBNvCWp@h@c@vAc@bAoAn@tAx@AfA`BbB|@dBfBfBrBElBfBaAj@IlAw@p@StAzE?`A`AhAW\\gAjAkAxDP`D@jCLe@sBoCs@Fm@n@OBwA|Ak@h@{@n@s@eDp@cBM{@JSUeAFaCg@CuAw@w@iA?K[kAMc@Hg@[D{@i@{@_AYf@aA_BB[c@Bg@q@i@Jq@Vi@y@k@kBSqBKs@Qy@KiAn@]jAcDf@:{nEwsBw@?kAT]JgA_@a@P_@k@{@@OOIg@i@a@u@TH\\]DHrAg@^c@Sk@I}@m@eAFeB?QZx@Jr@PpBJjBRx@j@Wh@Kp@p@h@Cf@Zb@~ACg@`A~@Xh@z@Ez@f@Zb@IjALJZhA?v@v@BtA`Cf@dAGRTz@KbBLdDq@yA{AF_AjAOF_A^oAi@u@j@O[gAg@{BgBb@iAKUm@mAMw@_@SoAsAQOc@o@X]B:_sEasBw@eBTiAhAWYk@sABo@u@_@_AcCWRl@MZi@Ad@\\jBOHx@kBG{B^}DOW|Aa@I{@TBd@Ox@dB?dAG|@l@j@Hb@Rf@_@IsA\\EI]t@Uh@`@Hf@NNz@A^j@`@QfA^\\K:w|EacCUk@aAMcD`@O{@y@SmCh@c@IeD@sCHq@b@}@LLV|Ct@b@f@~BJd@~@hBMbAR~Al@MVZT|DNzB_@jBFIy@kBNe@]kAH_CgAvBu@dAXhAe@sA_A\\I:acDqaCk@a@qBScAZeAlAq@CqBANq@sAc@sAy@gCt@InAe@RkBCa@Pq@dBqBdA_Al@iBp@cCh@@|@\\Cn@YNb@rAPRnAv@^lALTl@hAJfBc@FuAhAApByAnAInBq@dAIj@P`AAfAv@vARPeAMiBlA_@YeA`AEUsA}AVwA_@hA{@Zw@nAXHfA^_A:wvCo|At@u@@s@^?OgAp@kAxBw@dA}AWmAq@c@Fy@`A]~@wBv@oAS]^qBeA]Od@q@l@cALc@CuBgAe@G]\\`@n@}@r@WC_@hA}AReAp@mCP{CYIWwASgAw@aA@k@QeAHoBp@oAHqBxAiA@GtAf@zBZfAk@Nh@t@_@nAG~@kANG~@xAzAo@r@i@z@}Aj@CvAo@NGl@nCr@d@rBzD]lBWnBKh@yBn@QlAPbBn@xBa@dBkA~A[`A_BhAcCt@N~@a@d@f@:snBeeB@AMM@i@Wu@w@e@Pg@j@CHmAWg@[UYUEw@_@RmB[u@PqA?sBe@u@@oBOp@~@t@VGhAd@vBzEfBbEhBnBe@:ipCexBb@Bf@y@?Oj@?\\YR@f@[hAYIo@Pc@kCMSXe@NRXu@`@Z^i@Zk@NAbA:ma@}vDk@y@sAcAa@uB~@q@DcC_A}AcB@a@g@b@a@yCmCcBmBaAgA_B?[u@{DNMaA}@CeCn@{CbAAxCa@f@jDZ~AdAMz@|CnA`EvAfAjCgAdA}Av@zAnBfBVd@fDv@|AxBIv@nArBB^}ArAqBjAmC:awAonDiBVMVs@IaBTIn@TX}@`Ai@PDPaAP]Xf@TnAARFW`@W~@tAD\\TDp@f@IxADXWd@Pd@OlAAnBWdBGjABv@Xn@B@k@\\m@{@U?e@Zg@Bk@_B@mBe@Uw@qA_@Fm@{@OkBe@:ibByaDe@BYU]BgBI_Ax@XRG\\oADc@h@@R}Bb@mAO}@l@y@?sC^?\\f@r@Ut@N`@~AFr@ZBj@nAF`A^|ADtAb@Et@NAJS^CfAUXVLIzCYDc@|AJb@t@lAhAj@On@Nj@QWKQa@[_@FQUGGL{@BYGPIEO`@WLi@b@QE_@j@[h@ChA]`AHVLh@?XVhAF`@Nl@W~@?|@Kh@TF[v@YSg@[YUDXm@yAqAq@KI[p@wAo@Cw@YkACeBFoBVmA@e@Ne@QYVyAEg@HEq@]UuAE:khAogDCj@[f@?d@z@T]l@Aj@q@vAHZp@JxApAYl@TE~Ag@fANl@Kz@Tp@c@h@LBEl@o@jAEF_@dAKLXt@SE[hAGn@_@h@_AGc@Vs@b@c@[YVs@cA]{Cm@}Ba@cBPGV_B@{BHwD?q@HW\\:at@kuCFf@v@?ST`@~@PPvA@p@TrAElCYTc@bBPHP|@Mp@Al@QOWBQ]Eq@ZMYwABgAQo@@_@TGQL_Ac@Mc@m@iA^w@g@c@GkA\\o@Cm@PFJIb@:_dAivCw@XGZ|@Rn@bAz@bAnAR|@ElAZb@LpASjAi@^KPa@PAa@_ARUw@?Gg@q@Xe@HsAKGSg@Co@MIDo@KWW_@EkB\\SI:erAuuCWMaAIiA\\i@Bk@ZD^c@PMh@a@VDNQHXFz@CFMTFGPZ^P`@VJPm@Ik@Bi@v@{@^i@^]\\I:gwAcmCk@Po@Ok@NAXn@T\\IZxBx@KhAc@tBVp@XpCEjAOf@FZi@POUQVK^Tx@[Fi@z@WJ_@t@e@oAS{@cAo@cA}@Si@U}@J_A?m@Va@OiAGYWi@?]H_@\\_@h@w@z@Ch@Hj@Ql@:yqAylDGl@pA^Tv@lBd@~AAV]p@IHYK[j@OhBORuAqB]gDDaBIMTu@D_Bn@:gtAsrDo@VIn@_@z@jBd@z@N~Ao@t@ELU`BHfDEpB\\CiAo@_A}Aa@oAjAoAASmAsAQk@LuAb@qA?:mvA{xDOPfAx@]zAj@^pA?tAc@j@MrAPIy@b@J~@c@Fw@}B[}BOkBPgBC:ck@_gDWr@ZXc@b@Wr@Fb@i@~@j@HZKVRfAPd@XfATQ\\Ih@s@Vw@h@b@l@b@LM~@FP^Un@AfAPvACLXp@[\\DjB_@RTtA?MgAq@cAnCQn@YEk@RUKcAPiB{@?Yc@Y{ARa@SUsACQTcAq@Te@Dw@kAJ_AMAd@cBV?b@eBSw@[oBf@o@^:yeAgiC[h@g@GkANqCDq@YuBWiAb@y@Jr@f@b@fA_@x@tAMdB^@p@xAFdAa@nAZhACFaAp@_@OMHKO_@e@_@n@i@Fc@WW:cqAimBJ\\nCFAOxBSQi@u@`@mAEkADBPu@K;wfAe`CiABoA[eA`@yAGAq@o@X\\|@VJ|@Cr@GvBXcAv@p@Nv@?r@s@RTWz@q@l@d@Tw@n@o@ZAv@zAY[r@|@He@vA`A@pAk@d@oAPaAd@o@r@w@D[m@q@E_@_@MAYaAIe@Uu@BOQSC:}jCesBn@Pb@YrBKj@LnBNt@ArBd@pA?t@QlBZ^SDv@XTZTb@m@e@e@z@HrAWdAx@tCJpAu@jBCVh@bAJ~Au@lB@z@cBfAu@o@mA|@o@mB_ByCCi@kA}DLwBaAuB[cDAoDdAmCf@uBOuAFuBs@iBC_Bn@Qb@Hn@iAXg@ZdA\\_@pBR\\w@nA;spAuaCeB_@uALKd@uA^PVtBDh@\\rAt@^m@ASWK]}@n@Y:u`As~B@X^LD^l@p@PG@Uv@a@Fm@GcAM_@POD_@k@o@EP[GSXWHGb@L`@Mj@i@V:wr@ipC_@JkAh@qARc@MYd@_@Zf@d@j@UdA@tAQl@@TTb@WTh@q@l@U^m@d@e@Te@h@wAd@JN|Ac@x@c@xA]rAiASGl@i@@a@~@O\\j@\\a@Aa@CAeABQQa@Ne@@?[c@IGg@oAY:_]osCCPNVm@Pq@@Fh@j@NhAKTf@l@BPOv@`@n@Bj@U`@i@n@LAk@gAw@@Ym@HYQuA?SUkB^:{Qs{CSTDj@Z@TGIy@YA:gRw}CJbAX@Hx@vAm@r@FdAo@l@g@l@ALa@oASgAF}AU}@j@w@V:qTcfDS`@XzAXb@z@?QhBv@W|@k@|ATfAGq@[wAsCiCi@qAB:f[{aCc@Yi@MWn@{@?OK{@B[p@n@X?lANNBl@j@Fg@|@Z~@c@\\LZd@d@G^f@Xr@Mr@JOoAH{@j@IVe@GaAg@c@Eg@U{@@i@Tc@Ba@:hV}rBF_@e@e@M[b@][_Af@}@k@GCm@OO?mAo@YZq@z@CNJz@?Vo@h@Lb@XEgAh@i@mCgAyBPeCAkBPqAEaDBg@d@wDl@c@UoBl@sBMEx@|AbA~BRH`@|@v@d@nAe@x@v@j@T`AjARdAjA~B@|AA~@b@d@d@n@Id@_@Zy@|AO:jRigDOdAhAxApDz@lCOqAgBr@eBgCmAiAo@Ut@Tt@}@AkAT:aeOz`AqA|@s@l@d@Vt@[fAk@`Au@`AeAJa@i@@w@`@k@`@_@Z:syNv_@[`@dA?d@}@{@VSB;gxN~\\NPhAuAR{@a@?c@nAg@n@;uuNz]f@@z@ITOEg@aAN_@RQZ;{qN`XW^CRlAi@v@c@b@a@MIm@VqAl@;ajN|Tg@^RDj@Uf@i@CO{@h@:wgPd|Bd@t@n@bAlAf@PYf@Mw@qA^w@jBg@Cc@gAa@OmAB_Af@aAAQn@i@lAwAh@gAc@Ew@t@kAX]xAgAfBAcAk@ZOjAoA^cAFw@e@s@JVvA^x@jAAX\\Ij@NP;eqObgCuAs@{@s@k@kAg@WMw@eAm@Uh@Uh@gAi@[h@?j@b@l@`AhAr@f@e@n@jA?tAd@Z`Av@bBnAl@n@ZzAA`A_@jBGNc@s@iA}BcB_AQgAe@:olMn~B{@FGtB`@`@HpAb@[dAdARE|@Cz@sALaAx@wAAm@aAH_B`@u@MmAS;eiKtcBhBp@tAVPr@d@f@tAB|@FvAQfAJbABz@r@\\Cp@Zn@^fACbA?hB_At@QAy@q@MQUBc@KeAJy@r@eBNw@Cy@f@_A@]j@g@LmAv@oALi@k@h@`@{Aq@\\]d@@s@p@mAH_@T]Iy@SWMq@Hy@g@gAGjAi@cAqAa@o@k@mAc@k@G[JoAc@{@KMU[Gu@@iB]u@k@Yu@y@q@Cg@Cu@eAuAi@tAi@Sb@m@_@o@k@RKkAu@o@Wg@s@Q?Yk@HAWk@Mo@MiAl@w@x@}@@_AHTw@o@oAm@YNYk@w@{@c@s@JsAQ@s@hA_@u@OaAXu@f@sAX[I}@\\y@[e@FWQm@p@Zr@d@h@`@@Kf@\\p@b@p@GZoAv@kA^s@`@gAx@[?s@XO^_B`@aAc@Ss@Sm@Ku@]oALo@G[Jy@MkAQSNa@Ws@Sw@A[e@e@[p@E|@YJCh@c@r@Gv@Bb@c@lA_Ac@a@h@o@d@Hj@StAOp@WJ[tAHr@_@bAmBr@eAn@aAj@JVw@|@g@jBg@Ug@j@WOQhBgA|@m@d@mAnA[pAAv@D|@m@rABxAPl@ZxAAv@PfAl@zAfAn@d@lA`@p@ZtAf@p@VhALbAE^x@b@nB@zAh@l@d@z@j@pAk@|@QOs@v@PtAfAvAYv@Ox@G~A[~@}@RkATq@p@g@~AK_@q@ViAn@dAxAPu@w@My@g@o@FiApAtA|@`@f@lAlAg@Cu@|@gAt@e@SU~B{@fAC~Ao@pDH`C`@pB`@~AE:q~FoVLfBh@ZvAVl@oAPoCk@aDeAv@m@dAo@fB:cuI{w@pA]BuAq@m@mB[w@@Ud@j@j@Tx@tAn@;yyFkcCFw@cAYxAmDeEg@s@UgAqDeE^w@m@CcBsAGkAcAg@GYdAsAt@mCb@eApAf@rBc@j@wBNeCLwB|@}@Jm@zAy@z@oBAmETcCMcBLsC|@wB?k@\\uBu@_Da@uCCuBc@gAs@cAa@Na@^e@u@_Aw@FeBTcBu@wCe@iAaAeA]qCKmAHKa@zAeAnA_@jAb@bBOv@LXi@gAcBo@iAwBb@kC}@?k@yAiBw@_@@w@t@WqAq@{BQeCAsC\\wAb@}@dBe@h@a@|@e@`BmD^uBfAg@|AwC?wAg@cD]r@xAd@b@b@lB`A`BxBQtAb@YrALtBp@B?p@~@y@f@v@xCh@Mt@tACl@_@dAfAlBt@pA~@jCZfAn@jBXs@m@Rg@mAaAr@s@vA`@nBdA|@~@`BDp@l@s@bAqANCl@mAZoBeAyAd@_A@Or@lCZl@t@`Bp@p@fAiBt@g@`B{@zAcAjA?jA~@XWt@{@\\NpAXnAv@FfAjBpAbCzAvBhCzAhCrApBJz@j@b@_@v@n@jCp@hBN`@hBv@DXgAWg@dC_@n@NbBYn@g@Oy@xAQp@e@rAt@`BJnA?r@Vr@LMpBr@AHWBg@fAZj@QhAe@]qA~@SV{AhBNKuB_BsACqABkAj@W^{@z@FjBOa@i@l@}@fAh@rAWpB~@zAhAnAJj@Yt@AdAWt@X`AhAFmA|@RrBIpBUnAk@lAS`@o@v@MdBaAnA]f@VjCeA`B_AZmBgALAs@d@q@IqAjBuBbDg@\\kAhAo@P[Ny@Ce@z@U`@HV}A[ULW_Bm@cASiBLe@_A_CKc@g@}Cu@MW:q{JgkAz@~Cj@rAr@uAJiA{@aBoAkAm@\\Pz@:s_@qqC}@LIQcBQUb@mCXHn@Wh@nAMpAb@Ep@JZ_@p@}Ar@s@pAmBnAmA?WTZRyAb@iA\\uAr@IRP`@v@m@vAOf@~@gAd@Jr@h@Dt@tAh@F?_@Uu@SSd@y@\\q@h@M\\i@~@Qj@g@hAGlAk@xAaAbAy@^aBp@KnA_@n@Jx@n@f@DKi@v@MXkAc@_@\\c@C]k@To@Cw@a@QNm@CUg@iAJk@OGi@;cm@evBkAIb@nAM\\Rr@jAe@r@IhCs@Kq@uBFeBI;gZy~Bq@]y@dALbCj@Eh@`@d@[BwBTy@w@D:_^yjD~@LjAKf@w@@eBOY[]wAGc@YoA]Br@Z^I\\w@LXd@\\KfAfA[p@;ue@knD]r@x@nAhBw@Li@sCa@:jRigDjAU|@@Uu@Tu@sACkB|@t@dA;tH{eDOy@bA}@@AvBQVYc@k@^[t@l@D_Br@q@e@gBmAqAmAFyBGjBjBeBKmB?XnAxAxAgBFGHwAtBcAN}@pB[d@yBRJ~@r@\\g@p@xAt@bCAhDZn@S`An@zAKdAd@t@SqCiByASzCQZg@gB]t@u@QaAsCH:hl@unEV`AqBbA`CjA`HbAtAPbCMtG_@aBk@xEq@qDQB]pEWaA_AwCM{C`AwCu@}BZcDs@eDD:_pCyaC[BeAz@k@DOW{@g@s@r@s@dAm@D_@XpAFPlAPb@b@TAp@VB|@s@a@o@\\]d@FtBfA@cAj@Oh@[[_@t@a@SYd@ORYWQiA\\u@DMKp@u@YM;eoCaxBbAMp@m@Ne@SA]Xk@??Ng@x@:{{BwfCKKsAPsCNgCn@OP}@O}AT]f@}@VXLq@t@LJt@EhA]VPjCL~Ao@hBBMi@VcAx@e@v@Ib@_@:sxJuf@r@kAuABa@b@XtAh@q@;a~Je^Y[I}@w@ENbAiAaBH~Ab@`@\\|@^\\|@eASY;}iKiYI`AEx@`@xAb@eBn@r@_@hAZl@tBy@ZgA]o@~@o@\\h@n@ChAv@N]g@sA}@[u@e@c@l@kA[Ok@gAADmAoAn@Gp@Gb@;iqJc\\bC~Ao@eAgA}@{@eAu@aBOnA`Av@r@bA;i}J}w@Nh@a@dAXrAz@^NpAUnAu@Hk@K}Bv@Ht@_@VHl@lAo@d@u@Vd@~@{@zALp@UEi@_@W\\WLb@n@y@Ni@B_Bg@^K{C_@yA{@?}@Z]YIX;k|Jub@No@{@^_A?@h@l@h@~@\\Bm@Gs@;egK_e@[nBjA[A`@W|@n@TBeA\\EN{@{@F@e@|@kA_B@[d@:wwHeSQQqAj@Gp@aAK_@g@WHy@z@i@`AEbAHl@I`@Ex@c@Ze@vA?`@fAF|AiAvBoAHs@x@aALqAb@w@IgATi@;koJ}KtAOrB?`@pBd@`@r@hCpAT|A[n@Fx@r@~@G~@RbAw@PaAiA`@kASSsAk@QwBUgAoAo@}@m@r@Sa@o@@E_AEo@kAeAq@mAg@?s@p@Ej@_AZsA\\Fd@`ADQn@hA`@:ygJ_PDn@D~@n@AR`@l@s@g@e@uAu@:cj@ipCsADq@UwAAQQQ@Q`@nAXFf@b@H?Zd@A`@OPPdACUIVi@Io@:kxAyvENdAyC`AzAjAsBpBbAtAyAhAf@~@sCdAd@p@|Ax@rE~BtDFnDb@bDTx@w@~A_@UaBn@yAo@{@yA}@eFkBaAUHi@jCm@`@g@@yCzCcAdCo@{@[oBt@aCEkBX}Am@q@gA{Ca@_Cf@h@dA:oeAkxCZXRf@RHjB]^DVVn@JHEn@Lf@BFRrAJd@Ip@YHc@GKMUk@@a@ICIQCGWUCOQ]?CDi@Mq@b@{@Um@JgAO_Bf@:}m@u~Co@^iAFDZu@RMYeAJG^kADm@n@\\?NPTBFVPBBH`@Hj@ALTl@Qn@BjA]b@Fv@f@hA_@v@i@r@WHi@P]gAUe@YgAQWS[Jk@I:{pBal@Jg@k@sCIaA]]iAOs@y@y@rBYzAw@n@gC|Aw@x@u@x@_@`@o@\\\\Vh@G`@_@h@{@j@_@Xa@vAg@bAAVSx@V|@m@\\hArBS:kzLmyBzAbBAfBd@nAQp@r@dA~Bn@nDDlCpBbAe@BkAlDTtBn@tB@eBhA`AfD`Ah@n@e@WyA|@]h@cA_B]s@_AcBs@iAcAeE]kBTgBqDaAn@sCcBw@g@_AyBPoBi@_AiBQw@hCBpA;}bMkhCeAi@UnBrCZvA`BzCcAv@lBlB@LcBq@mAiBC]kC[mAuBhBkA^gAT;u|KqgBu@{@y@Jg@i@iATK`@v@z@f@_@r@VXx@`A[Ao@:vtD`~@[v@DfCiBPg@ScAZQ\\IzAKd@e@Bc@Oc@P?v@Lx@Px@NvAzAjAlANnBMdB[aBwCLk@dBe@xBiApAOvDcDg@uBAu@o@wAmD]{A@}Ap@A^:oaDkz@mAdD_@bAfAZPj@B`@`Bh@~Cn@xAdAj@D\\Ex@f@~@RrADXBTZXDNXn@A^LdAEXy@Cu@P]PiA\\i@SCHm@KSBi@k@_@Hi@Yq@i@XYIsBAQH_BHe@CY`@m@QgAgB}Am@_He@:glBwzAoBNi@]Wc@kAMOa@a@ObBcBgEs@SMwBXsCfA{GfEwDFyAHWn@gACe@vAq@TO`@eAj@Ef@H`@K`@[ZM^MV_@RYESd@CTe@dBkHp@SSm@dA`AfEjHbB~Gd@|Al@fAfBl@PXa@d@B~AIPIrB@XHh@YXp@Ih@j@^Lk@\\]Fg@p@c@t@sAZoAdAeAj@O`A_BJcAC{@v@mBn@g@t@S^y@CUXs@\\Ud@kA|@oAp@cAp@?Mu@Ec@Kg@:`wCzrFq@?uCSuCR{Bj@i@z@Kj@Cp@xC^`DXzDTpERlFE`C_@Qi@sE[uA_@_Ak@k@c@}@c@_Ai@;bnExyF_FBwEHiAi@u@c@eBh@Zp@\\l@pEM|ED|Ba@?Ct@[;~eFt}EcAIsBB]s@Ec@@qAw@m@{AOu@d@Wb@i@l@a@h@Yl@Kj@Pf@Xd@tBJnBR`CAo@e@tBJnBLjA[Di@mBg@;v~Ht_F}@Q}BLqCFmBLmBKy@v@lAGxBBzBCdCDdBSr@g@;d~JdeFUa@uBPaCNwBQx@b@|AVhCGbBa@;vlKpdFgAUcBVwCf@x@C`CIfC[;r~NrtF}@e@yDNcB^kA`@[l@~DLbCc@x@c@BE`AY;nqPvgGE?wAy@sD^KCiB_@M@I?qCh@}Bi@WEcHQ_BVm@JwC^{GX_F^aKV_H[iLRoFtMiGsMuG[So@fKAbIWrAg@jGUOk@e@i@e@c@Ri@dD[jAa@zC_@sFDeFOqC`@qD]cDc@oAa@b@i@~BYrC]jEErDM`EI`Ac@~B_@nAc@\\qBo@HyA^eDI}CMqAj@}CIeCU}B[oB_@wCIBe@b@c@]c@_CQ{@`@wCSsBYoCAeCIgCUkBUwBUmADeAFsCMeCPgCAcCMeCHuCHiCCqC@sC@iCCeB]wBO}BTwBQkBa@_A\\c@b@_A`@gB]wBd@eCJsBXmCE}BQwCBeCLiCPs@i@~@a@p@c@~BGx@c@Te@`@iAkALcCD_CEuBNeBZk@b@eCDaCMgCS{BKeBVeCGuAkAoAj@sBP{BIqAf@cCByBJuBToAe@e@c@cBf@iCIeBTcA^eCGeBUeBYyBMmCK}BMaBS{@_@Uk@Jg@\\g@b@e@\\g@Xc@De@Ig@m@c@g@i@Oe@Rk@Jg@o@k@w@]_Ac@cA_@qA]e@i@w@[}@Y_BE}@_@gAQqAKgAYw@_@mAI{@Vd@`@dB\\h@RhAMrAFbAVfAXp@\\Jd@Ed@m@`@bAT|AFv@`@x@\\|@j@Nd@a@f@u@^qAVkA\\i@f@Sd@]d@o@`@[b@MzA]d@Gf@]d@Jt@v@f@x@`@dCLj@`@|@`@tCd@dCNzBRfCTnAh@~CBnDC~CFfD?_@d@wCPoBZ}@`@nB^jDIlCXDf@Bf@uB`@Sb@_Cd@sENsDZmC\\uD^yFNsFXiD\\yD`@aBl@q@d@yBc@cD[mD_@oEYqD[wFAuFLiEV_Ai@iC]}FAeEU{DUoEM{EOyCYdAc@h@a@?e@`EBlENbE?Ze@MiAm@UmCWgDUyB]yB]yAe@gCQgCMcAG{CCqCM{BSwBUmBWkC_@wA_@}A]]g@hBUa@i@cA_@gBQkBWeB_@mAg@q@m@gA[wBDo@`@wBBCe@s@e@iBHYb@wBDaCQ{BKqBDk@h@kBa@eBQqBKoBMeBWoBOuAU{@a@iAVgBKiAl@w@b@qBSk@g@eBYcCDe@b@qAc@kBKuBCiB@oBJkBBm@`@aA\\kBQuBCqB?oBAcBMiBKwAY}AQeBIkA[u@u@y@a@eBNg@b@uATgBGeAb@iAXeBWc@k@yAOgBa@aBMuBSmASqAWmAU}AJyAc@aAY}A@qAWQc@uA[qAQcBO{AGwAD}AHoAXIj@wA`@{@XwBJaAZqAZ_BDoASwAi@}ATaBJ}AJaBFaB?sAfBBVJl@~AXlAb@Kf@oBALd@p@d@n@h@mA\\qBHsBQw@e@_@e@w@]}@]Yc@s@o@_AIoBCcBKeBOq@e@[e@eAe@aBWsASu@a@y@QgAOcBHyAIaBImBBgAYq@aAe@Xm@n@uAP}AFaBIcBD}A@_AGsADkARyAMkB?{AKgBJaA_@s@a@cA[}BiA_ALkAZaA`@_C|@aB@{A?kBKkBMqA[cA[oBCiAUmARs@\\eA^mBCcAXwBX}BFeBGoA]aA_@yAGyALgBH}AOyA?wAH{AHyAQkBOeBCqB?{AIyAE[q@Ci@}@ZQl@_@f@i@`@sAPqBEaCA{AEaC?}AAcCBoBFeA\\Rd@_A\\kBToBXaCPeCNeBNqB@_Aa@wAZmA\\wAVwBHsBJq@f@oBTmAb@mBNsBAkBDwBAuBFoBLgBTgBReA\\Jd@r@b@j@l@b@`@n@h@`CNz@`@~BTl@f@bAb@fA^h@h@Xb@Hl@Cb@w@f@Ud@m@`@yDLg@j@rDLxCT|DBrAx@Pl@h@d@t@b@eC`@q@h@uAb@yB`@kC\\uC^eF^q@n@_HTSFiA\\sGYeF^kDV:ieBylBE?MWgA?{A]bAj@GPJCPFNABB@IFEPAZHPE:ieBylBQD[IQ@GDAHCCO@QGKBAFdBf@p@KTg@o@C:vE{lBc@~@Ez@c@hBYRPf@bCNj@d@x@FDhArBf@d@p@pAXbBN`DhAAtBN?At@|@B^Tj@?b@MtAJ^lA\\Dn@~BjChB^hCh@l@Jb@~EF@?Cm@e@[a@s@Da@a@eAw@_Aa@OYy@Au@c@}@aAc@_AeBAAq@e@}AImAeAq@YsAsAX{Be@uAMs@_AcAcBm@iAi@cAeB]}@iA?{@h@_BEgBTk@@:erBwcAjK?bK?pK??oJ?cJ\\oAY}@Ni@c@o@eCA_BXaB\\o@NkA_@i@]wAGeAL[n@W_@oAVmADo@Yw@pCIXZf@TjAXr@VP`@a@j@k@fAoCHHi@hB{@bBkAzCe@t@_@v@yAnBRNA`AsBxAQR:cmAwcA?fErB??h@nK_ElK_EbBv@fAb@v@u@|Ck@j@}@lAm@n@Pb@w@Bi@x@iAg@i@H}@Mu@Fm@QqADm@^wAq@WGi@Ji@eAe@]_@q@[CmAuB`@i@GsANcCl@o@vAyARkCh@iBp@q@Yo@m@VmA_@o@gAm@cAMgCRa@j@e@@]NcBJW`@b@n@Oh@X|@]nA?bJ?nJ:itC_XxGjH`CBvAdA`A@X^bA?h@a@xAh@\\h@`AGVKTB^A|BsAdA?`@a@?w@r@Oz@mBl@UNg@r@q@z@Ea@y@s@AO]@yA]gBo@]Ig@i@kA{@q@g@aBQuAsBR]iA}@l@y@WWRcA@wAf@Y`@k@^i@z@a@^b@j@`@l@GZA\\w@@WEUPT`@c@v@e@n@e@b@eItBsA?:kcCef@i@F]WW\\Bh@v@Vi@Zb@t@TQVDv@A@]F[a@m@c@k@:}wCub@?@?h@?bB?r@l@|@dArArA?dIuBd@c@d@o@b@w@Ua@c@u@a@PQh@m@h@q@?}AYkBKwA]q@Gc@Qw@C:}hB~AjEDjB?b@Jz@\\VI?kAWe@EoASm@e@s@g@Y_@c@f@MEsBg@[_AToAWeA?}@m@o@dAKp@k@rBb@fAp@`AZf@?jB:a~ApBg@v@Dx@\\Lr@G\\x@|@GIu@MGC{@[[WH{@]:_y@gdCvAe@d@i@d@Ul@e@T_@p@m@Ui@c@VUUm@AuAPeAAk@Tc@?Vj@o@d@Ln@VBPF`@VLv@:}dAgcCq@^G`ARBNPt@Cd@T`AHh@WLk@Ma@K@CU{@MUCa@Em@A:yy@mnCmA[}@Du@d@K^{@VGh@y@Z_@UWJTPQNVVGb@o@h@d@^N^IJNLl@@`@DBGKKKWL?RQNELMPGLMPDL`@VDGGd@S`@KLMXOWCMo@n@e@Wk@b@?g@e@^[Xe@:w}@adCZFDQj@n@E^RGZ_@j@SKOMw@a@WQGYNMLa@Je@RFFPV:k_AyaCFc@VIRYQWWEMa@QEMLQFMLODSPM?JVJJCFTBz@LBTJA:v_Es`@y@MSBBhArAJPG][@g@:k_B}IvAcAVi@v@Tl@GZPj@Kz@sAN_@jAe@V{@h@k@bAs@?_@v@g@bAg@_@Ia@SYyAYm@gAMQZs@x@[Hc@QgABMRaB?CSs@SI[e@UsAz@s@Kq@gAu@u@F{@V]{@CEUm@DJhAKfAs@f@K`@@p@M@AlAN\\r@@`@x@{@Ds@p@Of@m@T{@lBbA`A|@x@|@l@dA?nAV~@Uf@Z", MAP_F = 50;
+
+function decodeMap(str) {
+  const countries = [];
+  for (const country of str.split(":")) {
+    const rings = [];
+    for (const enc of country.split(";")) {
+      const pts = [];
+      let i = 0, x = 0, y = 0;
+      while (i < enc.length) {
+        let res = 0, shift = 0, b;
+        do { b = enc.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        x += (res & 1) ? ~(res >> 1) : (res >> 1);
+        res = 0; shift = 0;
+        do { b = enc.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        y += (res & 1) ? ~(res >> 1) : (res >> 1);
+        pts.push(x / MAP_F, y / MAP_F);
+      }
+      rings.push(pts);
+    }
+    countries.push(rings);
+  }
+  return countries;
+}
+const COUNTRIES = decodeMap(MAP_DATA);
+
+/* ---------- cities ---------- */
+// name, country, lat, lon, IANA time zone
+const CITIES = [
+  ["Honolulu", "United States", 21.31, -157.86, "Pacific/Honolulu"],
+  ["Anchorage", "United States", 61.22, -149.90, "America/Anchorage"],
+  ["Vancouver", "Canada", 49.28, -123.12, "America/Vancouver"],
+  ["Portland", "Oregon, United States", 45.52, -122.68, "America/Los_Angeles"],
+  ["Los Angeles", "United States", 34.05, -118.24, "America/Los_Angeles"],
+  ["San Francisco", "United States", 37.77, -122.42, "America/Los_Angeles"],
+  ["Denver", "United States", 39.74, -104.99, "America/Denver"],
+  ["Mexico City", "Mexico", 19.43, -99.13, "America/Mexico_City"],
+  ["Chicago", "United States", 41.88, -87.63, "America/Chicago"],
+  ["Houston", "United States", 29.76, -95.37, "America/Chicago"],
+  ["Toronto", "Canada", 43.65, -79.38, "America/Toronto"],
+  ["New York", "United States", 40.71, -74.01, "America/New_York"],
+  ["Miami", "United States", 25.76, -80.19, "America/New_York"],
+  ["Bogotá", "Colombia", 4.71, -74.07, "America/Bogota"],
+  ["Lima", "Peru", -12.05, -77.04, "America/Lima"],
+  ["Santiago", "Chile", -33.45, -70.67, "America/Santiago"],
+  ["Buenos Aires", "Argentina", -34.60, -58.38, "America/Argentina/Buenos_Aires"],
+  ["São Paulo", "Brazil", -23.55, -46.63, "America/Sao_Paulo"],
+  ["Rio de Janeiro", "Brazil", -22.91, -43.17, "America/Sao_Paulo"],
+  ["Reykjavík", "Iceland", 64.15, -21.94, "Atlantic/Reykjavik"],
+  ["Dublin", "Ireland", 53.35, -6.26, "Europe/Dublin"],
+  ["London", "United Kingdom", 51.51, -0.13, "Europe/London"],
+  ["Lisbon", "Portugal", 38.72, -9.14, "Europe/Lisbon"],
+  ["Madrid", "Spain", 40.42, -3.70, "Europe/Madrid"],
+  ["Paris", "France", 48.86, 2.35, "Europe/Paris"],
+  ["Amsterdam", "Netherlands", 52.37, 4.90, "Europe/Amsterdam"],
+  ["Berlin", "Germany", 52.52, 13.40, "Europe/Berlin"],
+  ["Rome", "Italy", 41.90, 12.50, "Europe/Rome"],
+  ["Stockholm", "Sweden", 59.33, 18.07, "Europe/Stockholm"],
+  ["Warsaw", "Poland", 52.23, 21.01, "Europe/Warsaw"],
+  ["Athens", "Greece", 37.98, 23.73, "Europe/Athens"],
+  ["Kyiv", "Ukraine", 50.45, 30.52, "Europe/Kyiv"],
+  ["Istanbul", "Türkiye", 41.01, 28.98, "Europe/Istanbul"],
+  ["Moscow", "Russia", 55.76, 37.62, "Europe/Moscow"],
+  ["Casablanca", "Morocco", 33.57, -7.59, "Africa/Casablanca"],
+  ["Lagos", "Nigeria", 6.52, 3.38, "Africa/Lagos"],
+  ["Cairo", "Egypt", 30.04, 31.24, "Africa/Cairo"],
+  ["Addis Ababa", "Ethiopia", 9.03, 38.74, "Africa/Addis_Ababa"],
+  ["Nairobi", "Kenya", -1.29, 36.82, "Africa/Nairobi"],
+  ["Johannesburg", "South Africa", -26.20, 28.05, "Africa/Johannesburg"],
+  ["Tel Aviv", "Israel", 32.08, 34.78, "Asia/Jerusalem"],
+  ["Riyadh", "Saudi Arabia", 24.71, 46.68, "Asia/Riyadh"],
+  ["Tehran", "Iran", 35.69, 51.39, "Asia/Tehran"],
+  ["Dubai", "UAE", 25.20, 55.27, "Asia/Dubai"],
+  ["Karachi", "Pakistan", 24.86, 67.01, "Asia/Karachi"],
+  ["Tashkent", "Uzbekistan", 41.30, 69.24, "Asia/Tashkent"],
+  ["Almaty", "Kazakhstan", 43.24, 76.89, "Asia/Almaty"],
+  ["Mumbai", "India", 19.08, 72.88, "Asia/Kolkata"],
+  ["Delhi", "India", 28.61, 77.21, "Asia/Kolkata"],
+  ["Colombo", "Sri Lanka", 6.93, 79.86, "Asia/Colombo"],
+  ["Kathmandu", "Nepal", 27.72, 85.32, "Asia/Kathmandu"],
+  ["Dhaka", "Bangladesh", 23.81, 90.41, "Asia/Dhaka"],
+  ["Novosibirsk", "Russia", 55.03, 82.92, "Asia/Novosibirsk"],
+  ["Bangkok", "Thailand", 13.76, 100.50, "Asia/Bangkok"],
+  ["Kuala Lumpur", "Malaysia", 3.14, 101.69, "Asia/Kuala_Lumpur"],
+  ["Singapore", "Singapore", 1.35, 103.82, "Asia/Singapore"],
+  ["Jakarta", "Indonesia", -6.21, 106.85, "Asia/Jakarta"],
+  ["Ho Chi Minh City", "Vietnam", 10.82, 106.63, "Asia/Ho_Chi_Minh"],
+  ["Hong Kong", "China", 22.32, 114.17, "Asia/Hong_Kong"],
+  ["Beijing", "China", 39.90, 116.41, "Asia/Shanghai"],
+  ["Shanghai", "China", 31.23, 121.47, "Asia/Shanghai"],
+  ["Manila", "Philippines", 14.60, 120.98, "Asia/Manila"],
+  ["Taipei", "Taiwan", 25.03, 121.57, "Asia/Taipei"],
+  ["Seoul", "South Korea", 37.57, 126.98, "Asia/Seoul"],
+  ["Tokyo", "Japan", 35.68, 139.65, "Asia/Tokyo"],
+  ["Vladivostok", "Russia", 43.12, 131.89, "Asia/Vladivostok"],
+  ["Perth", "Australia", -31.95, 115.86, "Australia/Perth"],
+  ["Darwin", "Australia", -12.46, 130.84, "Australia/Darwin"],
+  ["Adelaide", "Australia", -34.93, 138.60, "Australia/Adelaide"],
+  ["Brisbane", "Australia", -27.47, 153.03, "Australia/Brisbane"],
+  ["Melbourne", "Australia", -37.81, 144.96, "Australia/Melbourne"],
+  ["Sydney", "Australia", -33.87, 151.21, "Australia/Sydney"],
+  ["Auckland", "New Zealand", -36.85, 174.76, "Pacific/Auckland"],
+  ["Suva", "Fiji", -18.14, 178.44, "Pacific/Fiji"],
+  ["Papeete", "French Polynesia", -17.54, -149.57, "Pacific/Tahiti"],
+].map(([name, country, lat, lon, tz]) => ({ name, country, lat, lon, tz }));
+
+/* ---------- solar geometry ---------- */
+const RAD = Math.PI / 180, DEG = 180 / Math.PI, DAY_MS = 86400000;
+const J2000_MS = Date.UTC(2000, 0, 1, 12);
+
+function wrap180(deg) { return ((deg + 180) % 360 + 360) % 360 - 180; }
+
+// Low-precision solar position (NOAA/Almanac formulas; ~0.01° accuracy).
+// Returns the sub-solar point: declination (rad) and the longitude where the sun is overhead.
+function sunPosition(ms) {
+  const n = (ms - J2000_MS) / DAY_MS;                       // days since J2000
+  const L = 280.460 + 0.9856474 * n;                        // mean longitude
+  const g = (357.528 + 0.9856003 * n) * RAD;                // mean anomaly
+  const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD;
+  const eps = (23.439 - 0.0000004 * n) * RAD;               // obliquity
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) * DEG;
+  const gmst = 280.46061837 + 360.98564736629 * n;          // Greenwich mean sidereal time
+  return { dec, lon: wrap180(ra - gmst) };
+}
+
+// sin of the sun's altitude above the horizon at (lat, lon)
+function sinAltitude(sun, lat, lon) {
+  const phi = lat * RAD, H = (lon - sun.lon) * RAD;
+  return Math.sin(sun.dec) * Math.sin(phi) + Math.cos(sun.dec) * Math.cos(phi) * Math.cos(H);
+}
+
+// Offset of a time zone from UTC, in minutes, at a given instant.
+function zoneOffset(tz, date) {
+  const parts = {};
+  for (const p of new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(date)) parts[p.type] = p.value;
+  const asUTC = Date.UTC(+parts.year, parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return (asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000;
+}
+
+// Midnight starting the local day that contains `ms`.
+function localMidnight(tz, ms) {
+  const off = zoneOffset(tz, new Date(ms)) * 60000;
+  return Math.floor((ms + off) / DAY_MS) * DAY_MS - off;
+}
+
+// The instant of solar noon for `lon` on the local day containing `ms` in `tz`.
+function solarNoon(lat, lon, ms, tz) {
+  let t = localMidnight(tz, ms) + DAY_MS / 2;                            // local clock noon
+  for (let i = 0; i < 3; i++) {
+    // the sub-solar longitude sweeps west at 360°/day, so chase it to our meridian
+    t += wrap180(sunPosition(t).lon - lon) / 360 * DAY_MS;
+  }
+  return t;
+}
+
+// Sunrise / sunset for the local day, accounting for refraction (−0.833°).
+function sunEvents(lat, lon, ms, tz) {
+  const noon = solarNoon(lat, lon, ms, tz);
+  const { dec } = sunPosition(noon);
+  const phi = lat * RAD;
+  const cosH = (Math.sin(-0.833 * RAD) - Math.sin(dec) * Math.sin(phi)) / (Math.cos(dec) * Math.cos(phi));
+  if (cosH > 1) return { noon, polar: "night" };            // sun stays below the horizon
+  if (cosH < -1) return { noon, polar: "day" };             // midnight sun
+  const half = Math.acos(cosH) * DEG / 360 * DAY_MS;
+  return { noon, rise: noon - half, set: noon + half, lengthMs: 2 * half };
+}
+
+/* ---------- formatting ---------- */
+let hour12 = !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+
+const fmt = (tz, opts) => new Intl.DateTimeFormat(undefined, { timeZone: tz, ...opts });
+// h23 rather than hour12:false — some locales otherwise render midnight as 24:00.
+const clockCycle = () => (hour12 ? { hour12: true, hour: "numeric" } : { hourCycle: "h23", hour: "2-digit" });
+function timeParts(tz, date) {
+  const parts = {};
+  for (const p of fmt(tz, { minute: "2-digit", second: "2-digit", ...clockCycle() })
+    .formatToParts(date)) parts[p.type] = p.value;
+  return { clock: `${parts.hour}:${parts.minute}:${parts.second}`, ampm: parts.dayPeriod || "" };
+}
+const hhmm = (tz, date) => fmt(tz, { minute: "2-digit", ...clockCycle() }).format(date);
+
+function offsetLabel(minutes) {
+  const sign = minutes < 0 ? "−" : "+", abs = Math.abs(minutes);
+  return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+}
+function durationLabel(ms) {
+  const mins = Math.round(ms / 60000);
+  return `${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")} m`;
+}
+function deltaLabel(minutes) {
+  if (minutes === 0) return "same as your time";
+  const sign = minutes < 0 ? "−" : "+", abs = Math.abs(minutes);
+  const h = Math.floor(abs / 60), m = abs % 60;
+  return `${sign}${h}${m ? ":" + String(m).padStart(2, "0") : ""} h vs. your time`;
+}
+
+/* ---------- canvas / map rendering ---------- */
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+const base = document.createElement("canvas");          // static map, redrawn on resize only
+const shade = document.createElement("canvas");         // low-res night mask, upscaled
+const daylight = document.createElement("canvas");      // per-channel daylight falloff
+const SHADE_W = 720, SHADE_H = 360;
+shade.width = daylight.width = SHADE_W;
+shade.height = daylight.height = SHADE_H;
+const shadeCtx = shade.getContext("2d"), dayCtx = daylight.getContext("2d");
+const shadeImg = shadeCtx.createImageData(SHADE_W, SHADE_H);
+const dayImg = dayCtx.createImageData(SHADE_W, SHADE_H);
+
+let W = 0, H = 0, dpr = 1;
+const projX = lon => (lon + 180) / 360 * W;
+const projY = lat => (90 - lat) / 180 * H;
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width; H = rect.height;
+  for (const c of [canvas, base]) {
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+  }
+  drawBase();
+  render();
+}
+
+function drawBase() {
+  const g = base.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  const ocean = g.createLinearGradient(0, 0, 0, H);
+  ocean.addColorStop(0, "#16204a");        // polar seas, faintly violet
+  ocean.addColorStop(0.3, "#0f2c50");
+  ocean.addColorStop(0.5, "#0c3d5d");      // warmer blue-teal across the tropics
+  ocean.addColorStop(0.7, "#0f2c50");
+  ocean.addColorStop(1, "#16204a");
+  g.fillStyle = ocean;
+  g.fillRect(0, 0, W, H);
+
+  // graticule every 30°
+  g.strokeStyle = "rgba(255,255,255,.055)";
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let lon = -150; lon <= 150; lon += 30) { g.moveTo(projX(lon), 0); g.lineTo(projX(lon), H); }
+  for (let lat = -60; lat <= 60; lat += 30) { g.moveTo(0, projY(lat)); g.lineTo(W, projY(lat)); }
+  g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.10)";
+  g.beginPath(); g.moveTo(0, projY(0)); g.lineTo(W, projY(0)); g.stroke();
+
+  // land
+  g.beginPath();
+  for (const rings of COUNTRIES) {
+    for (const pts of rings) {
+      g.moveTo(projX(pts[0]), projY(pts[1]));
+      for (let i = 2; i < pts.length; i += 2) g.lineTo(projX(pts[i]), projY(pts[i + 1]));
+      g.closePath();
+    }
+  }
+  const land = g.createLinearGradient(0, 0, 0, H);   // cool at the poles, warm at the equator
+  land.addColorStop(0, "#3c6f78");
+  land.addColorStop(0.28, "#41785f");
+  land.addColorStop(0.5, "#74904a");
+  land.addColorStop(0.72, "#41785f");
+  land.addColorStop(1, "#3c6f78");
+  g.fillStyle = land;
+  g.fill("evenodd");
+  g.lineJoin = "round";
+  g.lineWidth = Math.max(0.5, W / 1600);
+  g.strokeStyle = "rgba(196,240,214,.30)";
+  g.stroke();
+}
+
+// Paint the night mask: fully transparent in daylight, opaque through twilight into night.
+const NIGHT_ALPHA = 200;                       // 0-255 at full night
+const SIN_TWILIGHT = Math.sin(-18 * RAD);      // astronomical twilight boundary
+
+/* Daylight falloff, as a per-channel multiplier looked up by sin(solar altitude).
+   Irradiance on the ground goes as the cosine of the incidence angle — that is
+   sin(altitude) — and the beam also crosses ~1/sin(altitude) air masses, which
+   removes blue faster than red. So low sun means dimmer *and* warmer, which is
+   why the terminator is the dullest part of the daylit side, not the brightest.
+   Values are gamma-compressed with a floor so a display map stays readable. */
+const TAU = [0.08, 0.14, 0.24];                // optical depth per channel at zenith
+const AMB = [0.14, 0.095, 0.065];              // scattered skylight, warm at low sun
+const WARM = [0.10, 0, -0.18];                 // extra reddening as the sun nears the horizon
+const DIM_FLOOR = 0.34, DIM_GAMMA = 1 / 2.2;
+const FALLOFF_STEPS = 512;
+const FALLOFF = new Uint8Array(FALLOFF_STEPS * 3);
+(function buildFalloff() {
+  const norm = TAU.map((tau, c) => Math.exp(-tau / 1.06) + AMB[c]);
+  for (let i = 0; i < FALLOFF_STEPS; i++) {
+    const s = (i + 0.5) / FALLOFF_STEPS;                   // sin(altitude), 0..1
+    const airmass = 1 / (s + 0.06);
+    const warmth = (1 - s) ** 3;
+    for (let c = 0; c < 3; c++) {
+      const e = s * Math.exp(-TAU[c] * airmass) + AMB[c];
+      let g = DIM_FLOOR + (1 - DIM_FLOOR) * Math.pow(e / norm[c], DIM_GAMMA);
+      g *= 1 + WARM[c] * warmth;
+      FALLOFF[i * 3 + c] = Math.max(0, Math.min(1, g)) * 255;
+    }
+  }
+})();
+
+function drawShade(sun) {
+  const data = shadeImg.data, day = dayImg.data;
+  const sinDec = Math.sin(sun.dec), cosDec = Math.cos(sun.dec);
+  for (let row = 0; row < SHADE_H; row++) {
+    const lat = (90 - (row + 0.5) / SHADE_H * 180) * RAD;
+    const a = sinDec * Math.sin(lat), b = cosDec * Math.cos(lat);
+    for (let col = 0; col < SHADE_W; col++) {
+      const lon = -180 + (col + 0.5) / SHADE_W * 360;
+      const sinAlt = a + b * Math.cos((lon - sun.lon) * RAD);
+      let t = sinAlt / SIN_TWILIGHT;                        // 0 at the terminator, 1 at −18°
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const eased = t * t * (3 - 2 * t);
+      const i = (row * SHADE_W + col) * 4;
+      data[i] = 10 + 46 * (1 - eased);                     // violet-tinted twilight into deep indigo
+      data[i + 1] = 12 + 14 * (1 - eased);
+      data[i + 2] = 40 + 44 * (1 - eased);
+      data[i + 3] = eased * NIGHT_ALPHA;
+
+      // Lit side dims and reddens; past the terminator it holds at that value so
+      // there is no step across the boundary, and the night mask takes over.
+      const f = (sinAlt <= 0 ? 0 : Math.min(FALLOFF_STEPS - 1, sinAlt * FALLOFF_STEPS | 0)) * 3;
+      day[i] = FALLOFF[f];
+      day[i + 1] = FALLOFF[f + 1];
+      day[i + 2] = FALLOFF[f + 2];
+      day[i + 3] = 255;
+    }
+  }
+  shadeCtx.putImageData(shadeImg, 0, 0);
+  dayCtx.putImageData(dayImg, 0, 0);
+}
+
+/* ---------- where a place sits in its own day ---------- */
+// "Twilight" covers both ends of the day, so name the specific one: the sun
+// climbing towards sunrise is dawn, sinking after sunset is dusk.
+const PHASES = {
+  day:   { label: "Daylight", color: "#ffd479" },
+  dawn:  { label: "Dawn", color: "#b08cff" },
+  dusk:  { label: "Dusk", color: "#ff7d9d" },
+  night: { label: "Night", color: "#7bb0f7" },
+};
+function phaseAt(lat, lon, ms) {
+  const s = sinAltitude(sun, lat, lon);
+  if (s > 0) return PHASES.day;
+  if (s <= SIN_TWILIGHT) return PHASES.night;
+  const later = sinAltitude(sunPosition(ms + 600000), lat, lon);
+  return later > s ? PHASES.dawn : PHASES.dusk;
+}
+
+/* ---------- state ---------- */
+let selected = null, hovered = null, myLocation = null;
+const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+let sun = sunPosition(Date.now());
+
+function allCities() { return myLocation ? [...CITIES, myLocation] : CITIES; }
+
+function render() {
+  if (!W) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(base, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  // Daylight falloff: sunlight lands at a shallower angle and travels through
+  // more air as you approach the terminator, so the lit side dims and reddens.
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(daylight, 0, 0, W, H);
+  ctx.restore();
+
+  // night + twilight
+  ctx.drawImage(shade, 0, 0, W, H);
+
+  // sub-solar marker
+  const sx = projX(sun.lon), sy = projY(sun.dec * DEG);
+  ctx.beginPath();
+  ctx.arc(sx, sy, Math.max(3, W / 380), 0, Math.PI * 2);
+  ctx.fillStyle = "#ffd166";
+  ctx.shadowColor = "rgba(255,209,102,.9)";
+  ctx.shadowBlur = 14;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // cities, coloured by where they are in their own day
+  const rDot = Math.max(2.2, W / 480);
+  const nowMs = Date.now();
+  for (const c of allCities()) {
+    const color = phaseAt(c.lat, c.lon, nowMs).color;
+    ctx.beginPath();
+    ctx.arc(projX(c.lon), projY(c.lat), rDot, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = c === selected ? 1 : 0.9;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // The selected city gets rings only — the card already carries its name and time.
+  if (selected) drawRings(selected);
+  if (hovered && hovered !== selected) drawLabel(hovered);
+}
+
+function drawRings(city) {
+  const x = projX(city.lon), y = projY(city.lat);
+  const rDot = Math.max(2.2, W / 480);
+  ctx.beginPath();
+  ctx.arc(x, y, rDot + 4.5, 0, Math.PI * 2);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, rDot + 9, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,.35)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function drawLabel(city) {
+  const x = projX(city.lon), y = projY(city.lat);
+  const rDot = Math.max(2.2, W / 480);
+  const text = `${city.name} · ${hhmm(city.tz, new Date())}`;
+  const fs = Math.max(11, Math.min(17, W / 78));
+  ctx.font = `500 ${fs}px ui-sans-serif, -apple-system, sans-serif`;
+  const padX = 6, padY = 4;
+  const tw = ctx.measureText(text).width;
+  let bx = x + rDot + 8, by = y - fs / 2 - padY;
+  if (bx + tw + padX * 2 > W - 4) bx = x - rDot - 8 - tw - padX * 2;
+  by = Math.max(2, Math.min(H - fs - padY * 2 - 2, by));
+
+  ctx.fillStyle = "rgba(6,10,20,.82)";
+  ctx.strokeStyle = "rgba(255,255,255,.16)";
+  ctx.lineWidth = 1;
+  const bw = tw + padX * 2, bh = fs + padY * 2, rr = 5;
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, rr) : ctx.rect(bx, by, bw, bh);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#eef4ff";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, bx + padX, by + bh / 2 + 0.5);
+}
+
+/* ---------- interaction ---------- */
+function nearestCity(px, py, maxPx) {
+  let best = null, bestD = Infinity;
+  for (const c of allCities()) {
+    const dx = projX(c.lon) - px, dy = projY(c.lat) - py;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  return bestD <= maxPx * maxPx ? best : null;
+}
+function pointer(evt) {
+  const rect = canvas.getBoundingClientRect();
+  return [evt.clientX - rect.left, evt.clientY - rect.top];
+}
+
+canvas.addEventListener("pointermove", evt => {
+  const hit = nearestCity(...pointer(evt), Math.max(10, W / 90));
+  canvas.style.cursor = hit ? "pointer" : "default";
+  if (hit !== hovered) { hovered = hit; render(); }
+});
+canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = null; render(); } });
+canvas.addEventListener("click", evt => {
+  const hit = nearestCity(...pointer(evt), Math.max(14, W / 60));
+  if (hit) select(hit);
+});
+
+const citySelect = document.getElementById("city");
+function refreshSelect() {
+  citySelect.innerHTML = "";
+  for (const c of allCities()) {
+    const opt = document.createElement("option");
+    opt.value = c.name;
+    opt.textContent = c.country ? `${c.name} — ${c.country}` : c.name;
+    citySelect.append(opt);
+  }
+  if (selected) citySelect.value = selected.name;
+}
+citySelect.addEventListener("change", () => {
+  const c = allCities().find(c => c.name === citySelect.value);
+  if (c) select(c);
+});
+
+document.getElementById("fmt").addEventListener("click", evt => {
+  hour12 = !hour12;
+  evt.currentTarget.textContent = hour12 ? "12h" : "24h";
+  updateCard();
+  render();
+});
+
+document.getElementById("locate").addEventListener("click", evt => {
+  const btn = evt.currentTarget;
+  if (!navigator.geolocation) { btn.textContent = "Unavailable"; return; }
+  btn.textContent = "Locating…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    myLocation = {
+      name: "My location", country: localTz.replace(/_/g, " "),
+      lat: pos.coords.latitude, lon: pos.coords.longitude, tz: localTz,
+    };
+    btn.textContent = "My location";
+    refreshSelect();
+    select(myLocation);
+  }, () => { btn.textContent = "Location denied"; }, { timeout: 10000 });
+});
+
+window.addEventListener("resize", resize);
+
+/* ---------- the card ---------- */
+function select(city) {
+  selected = city;
+  citySelect.value = city.name;
+  updateCard();
+  render();
+}
+
+const el = id => document.getElementById(id);
+
+/* ---------- the sun-altitude arc in the card ---------- */
+// x is the local day, midnight to midnight; y is the sun's altitude, so the
+// curve crosses the dashed horizon exactly at sunrise and sunset.
+const ARC = { x0: 10, x1: 310, horizon: 66, scale: 0.58, floor: -40, samples: 96 };
+const arcY = alt => ARC.horizon - Math.max(ARC.floor, Math.min(90, alt)) * ARC.scale;
+for (const line of document.querySelectorAll(".arc .horizon")) {
+  line.setAttribute("y1", ARC.horizon);
+  line.setAttribute("y2", ARC.horizon);
+}
+
+const crossX = (xs, alts, i, j) => xs[i] + (xs[j] - xs[i]) * (alts[i] / (alts[i] - alts[j]));
+const altitudeAt = (ms, lat, lon) =>
+  Math.asin(Math.max(-1, Math.min(1, sinAltitude(sunPosition(ms), lat, lon)))) * DEG;
+
+let arcKey = "";
+function drawArc(city, now) {
+  const span = ARC.x1 - ARC.x0, n = ARC.samples;
+  const midnight = localMidnight(city.tz, now.getTime());
+  const key = `${city.name}|${midnight}|${hour12}`;
+
+  if (key !== arcKey) {                       // the curve only changes with city or date
+    arcKey = key;
+    const xs = [], ys = [], alts = [];
+    for (let i = 0; i <= n; i++) {
+      const alt = altitudeAt(midnight + i / n * DAY_MS, city.lat, city.lon);
+      xs.push(ARC.x0 + span * i / n);
+      ys.push(arcY(alt));
+      alts.push(alt);
+    }
+    let whole = `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
+    for (let i = 1; i <= n; i++) whole += `L${xs[i].toFixed(1)} ${ys[i].toFixed(1)}`;
+    el("nightCurve").setAttribute("d", whole);
+
+    let stroke = "", fill = "", i = 0;        // bright, filled stretches above the horizon
+    while (i <= n) {
+      if (alts[i] <= 0) { i++; continue; }
+      const start = i;
+      while (i <= n && alts[i] > 0) i++;
+      const end = i - 1;
+      const xa = start === 0 ? xs[0] : crossX(xs, alts, start - 1, start);
+      const xb = end === n ? xs[n] : crossX(xs, alts, end, end + 1);
+      let seg = `M${xa.toFixed(1)} ${ARC.horizon}`;
+      for (let j = start; j <= end; j++) seg += `L${xs[j].toFixed(1)} ${ys[j].toFixed(1)}`;
+      seg += `L${xb.toFixed(1)} ${ARC.horizon}`;
+      stroke += seg;
+      fill += seg + "Z";
+    }
+    el("dayCurve").setAttribute("d", stroke);
+    el("dayFillPath").setAttribute("d", fill);
+
+    el("leftLbl").textContent = hhmm(city.tz, new Date(midnight));
+    el("midLbl").textContent = hhmm(city.tz, new Date(midnight + DAY_MS / 2));
+    el("rightLbl").textContent = hhmm(city.tz, new Date(midnight + DAY_MS));
+  }
+
+  const x = ARC.x0 + span * Math.max(0, Math.min(1, (now.getTime() - midnight) / DAY_MS));
+  const y = arcY(altitudeAt(now.getTime(), city.lat, city.lon));
+  el("sunDot").setAttribute("cx", x.toFixed(1));
+  el("sunDot").setAttribute("cy", y.toFixed(1));
+  const nowLine = el("nowLine");
+  nowLine.setAttribute("x1", x.toFixed(1));
+  nowLine.setAttribute("x2", x.toFixed(1));
+  nowLine.setAttribute("y1", 4);
+  nowLine.setAttribute("y2", 94);
+}
+
+function updateCard() {
+  if (!selected) return;
+  const now = new Date();
+  const { tz, lat, lon } = selected;
+  const { clock, ampm } = timeParts(tz, now);
+
+  el("place").textContent = selected.name;
+  el("region").textContent = selected.country;
+  el("clock").innerHTML = clock + (ampm ? ` <span class="ampm">${ampm}</span>` : "");
+  el("date").textContent = fmt(tz, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now);
+
+  const offset = zoneOffset(tz, now);
+  const short = (fmt(tz, { timeZoneName: "short" }).formatToParts(now)
+    .find(p => p.type === "timeZoneName") || {}).value || "";
+  const abbr = /^(GMT|UTC)/.test(short) ? "" : short + " · ";   // skip "GMT+2 · UTC+02:00"
+  const delta = offset - zoneOffset(localTz, now);
+  el("zone").textContent = `${tz.replace(/_/g, " ")} · ${abbr}${offsetLabel(offset)} · ${deltaLabel(delta)}`;
+
+  const altDeg = Math.asin(Math.max(-1, Math.min(1, sinAltitude(sun, lat, lon)))) * DEG;
+  const phase = phaseAt(lat, lon, now.getTime());
+  el("card").style.setProperty("--phase", phase.color);
+  el("badge").innerHTML = `<i class="dot" style="background:currentColor"></i> ${phase.label}`;
+  el("alt").textContent = `${altDeg > 0 ? "+" : "−"}${Math.abs(altDeg).toFixed(1)}°`;
+
+  const ev = sunEvents(lat, lon, now.getTime(), tz);
+  if (ev.polar === "day") {
+    el("sunrise").textContent = el("sunset").textContent = "—";
+    el("daylen").textContent = "24 h (midnight sun)";
+  } else if (ev.polar === "night") {
+    el("sunrise").textContent = el("sunset").textContent = "—";
+    el("daylen").textContent = "0 h (polar night)";
+  } else {
+    el("sunrise").textContent = hhmm(tz, new Date(ev.rise));
+    el("sunset").textContent = hhmm(tz, new Date(ev.set));
+    el("daylen").textContent = durationLabel(ev.lengthMs);
+  }
+
+  drawArc(selected, now);
+
+  const subLat = sun.dec * DEG;
+  el("subsolar").textContent = `Sun overhead at ${Math.abs(subLat).toFixed(1)}°${subLat >= 0 ? "N" : "S"}, ` +
+    `${Math.abs(sun.lon).toFixed(1)}°${sun.lon >= 0 ? "E" : "W"}`;
+}
+
+/* ---------- startup ---------- */
+function defaultCity() {
+  // Several cities can share a zone, so prefer the one the zone is named after
+  // (America/Los_Angeles -> Los Angeles, not Portland or San Francisco).
+  const eponym = localTz.split("/").pop().replace(/_/g, " ");
+  const exact = CITIES.find(c => c.tz === localTz && c.name === eponym)
+    || CITIES.find(c => c.tz === localTz);
+  if (exact) return exact;
+  // No city in the user's exact zone: fall back to one sharing its UTC offset,
+  // preferring the same part of the world (Europe/…, Asia/…, and so on).
+  const now = new Date();
+  const mine = zoneOffset(localTz, now);
+  const region = localTz.split("/")[0];
+  const sameOffset = CITIES.filter(c => zoneOffset(c.tz, now) === mine);
+  return sameOffset.find(c => c.tz.startsWith(region + "/")) || sameOffset[0]
+    || CITIES.find(c => c.tz === "Europe/London");
+}
+
+let lastShade = 0;
+function tick() {
+  const now = Date.now();
+  if (now - lastShade > 15000) {          // the terminator moves 0.25°/minute
+    sun = sunPosition(now);
+    drawShade(sun);
+    lastShade = now;
+  }
+  updateCard();
+  render();
+}
+
+document.getElementById("fmt").textContent = hour12 ? "12h" : "24h";
+selected = defaultCity();
+refreshSelect();
+sun = sunPosition(Date.now());
+drawShade(sun);
+lastShade = Date.now();
+resize();
+updateCard();
+setInterval(tick, 1000);
+</script>
+</body>
 </html>
