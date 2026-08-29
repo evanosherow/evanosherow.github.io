@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evan Osherow - User Experience Designer - Portland, Oregon</title>
+<title>World Clock by Evan Osherow - Principal User Experience Designer - Portland, Oregon</title>
 <style>
   :root {
     --bg: #060912;
@@ -61,6 +61,12 @@
   }
   select:hover, button:hover { border-color: #3d5a86; background: #1a2740; }
   button:active { transform: translateY(1px); }
+  button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  button:disabled { opacity: .6; }
+  .icon {
+    width: 14px; height: 14px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round;
+  }
   main {
     max-width: var(--page-w); margin: 0 auto;
     display: grid; gap: clamp(14px, 1.4vw, 24px);
@@ -77,15 +83,22 @@
   .cardwrap .card { position: absolute; inset: 0; overflow: auto; }
   .legend { grid-area: legend; }
   @media (max-width: 950px) {
+    body { --page-w: 100%; }
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "legend" "card"; }
     .cardwrap { min-height: 0; }
-    .cardwrap .card { position: relative; inset: auto; }
+    .cardwrap .card { position: relative; inset: auto; overflow: hidden; overflow: clip; }
   }
   @media (max-width: 640px) {
     header .spacer { display: none; }
     h1 { font-size: 23px; }
-    .controls { flex: 1 1 100%; }
-    .controls select { flex: 1 1 auto; min-width: 0; max-width: 210px; }
+    .controls { flex: 1 1 100%; flex-wrap: nowrap; gap: 7px; }
+    .controls .field-label { display: none; }         /* the select speaks for itself */
+    .controls select {
+      flex: 1 1 auto; min-width: 0; max-width: none;
+      text-overflow: ellipsis;
+    }
+    #locate .btn-label { display: none; }             /* icon only */
+    #locate { padding: 7px 9px; }
   }
   .mapwrap {
     position: relative; aspect-ratio: 2 / 1; width: 100%;
@@ -102,8 +115,13 @@
   .legend .lbl { letter-spacing: .04em; }
   #subsolar { font-family: var(--font-mono); font-size: 12px; color: #7d92b1; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .card {
-    position: relative; overflow: hidden;
+    position: relative;
+    overflow: hidden; overflow: clip;   /* clip = same clipping, no scrollport */
     display: flex; flex-direction: column;
     background: linear-gradient(168deg, #17233c, #0b1223 62%);
     border: 1px solid var(--line); border-radius: 16px; padding: 20px 19px 16px;
@@ -125,12 +143,12 @@
     font-family: var(--font-mono); font-variant-numeric: tabular-nums;
     font-weight: 300; letter-spacing: -.02em; color: var(--phase, var(--text));
     font-size: clamp(30px, 12.5cqw, 56px); line-height: 1.1; margin: 15px 0 5px;
-    text-shadow: 0 0 30px color-mix(in srgb, var(--phase, #ffffff) 45%, transparent);
   }
   .card .time .ampm {
     font-family: var(--font-ui); font-size: .4em; font-weight: 500;
     color: var(--muted); margin-left: 8px; letter-spacing: .06em;
   }
+  .card .time .ampm:empty { display: none; }
   .card .date { font-family: var(--font-display); font-size: clamp(15px, 4.9cqw, 22px); }
   .card .zone {
     color: var(--muted); font-family: var(--font-mono);
@@ -142,6 +160,9 @@
     font-size: clamp(10.5px, 3.1cqw, 13px); font-weight: 600;
     letter-spacing: .1em; text-transform: uppercase;
     padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 20px;              /* keeps the divider off the badge when the
+                                         card is content-sized and margin-top:auto
+                                         on .sun collapses to zero */
     color: var(--phase, var(--text));
     border: 1px solid color-mix(in srgb, var(--phase, #ffffff) 40%, transparent);
     background: color-mix(in srgb, var(--phase, #ffffff) 12%, transparent);
@@ -172,20 +193,22 @@
   #sunset { color: var(--rose); }
   #daylen { color: var(--teal); }
   #alt { color: var(--sky); }
-  footer {
-    max-width: var(--page-w); margin: 24px auto 0; color: #61748f; font-size: 12px; line-height: 1.6;
-  }
 </style>
 </head>
 <body>
 <header>
-  <h1>World Clock</h1>
+  <h1>World Clock by Evan Osherow</h1>
   <span class="hint">Click a city on the map for its local day, date and time.</span>
   <span class="spacer"></span>
   <div class="controls">
-    <label class="hint" for="city">City</label>
+    <label class="hint field-label" for="city">City</label>
     <select id="city" aria-label="Select a city"></select>
-    <button id="locate" title="Use your device's GPS location">My location</button>
+    <button id="locate" title="Use your device's GPS location">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="3.1"/><circle cx="8" cy="8" r="6.2"/>
+        <path d="M8 0v2.2M8 13.8V16M0 8h2.2M13.8 8H16"/>
+      </svg><span class="btn-label">My location</span>
+    </button>
     <button id="fmt" title="Toggle 12/24-hour clock">24h</button>
   </div>
 </header>
@@ -196,13 +219,13 @@
   </div>
 
   <div class="cardwrap">
-  <section class="card" id="card" aria-live="polite">
+  <section class="card" id="card">
     <div class="place" id="place">—</div>
     <div class="region" id="region"></div>
-    <div class="time" id="clock">--:--:--</div>
+    <div class="time"><span id="clock">--:--:--</span><span class="ampm" id="ampm"></span></div>
     <div class="date" id="date"></div>
     <div class="zone" id="zone"></div>
-    <div class="badge" id="badge"></div>
+    <div class="badge" id="badge"><i class="dot" style="background:currentColor"></i><span id="badgeLabel"></span></div>
     <div class="sun">
       <h2>Sun through the day</h2>
       <svg class="arc" id="arc" viewBox="0 0 320 112" role="img"
@@ -247,17 +270,13 @@
   </div>
 </main>
 
-<footer>
-  Ground brightness follows the cosine of the sun's incidence angle with per-channel atmospheric
-  extinction, so the lit side dims and reddens toward the terminator; the twilight band beyond it
-  spans 0° to −18° solar altitude.
-  Coastlines: Natural Earth (110m). Everything runs locally in your browser.
-</footer>
+<p class="sr-only" id="announce" aria-live="polite"></p>
+
 
 <script>
 "use strict";
 
-/* ---------- embedded map geometry ---------- */
+/* ---------- embedded map geometry (Natural Earth 110m, public domain) ---------- */
 const MAP_DATA = "skPtu@YOa@ZNt@|@Jv@KHk@g@a@k@J;nqPdq@SCJn@FD~@V~@TJe@q@S_@Ey@_@;oqPdq@SCJn@FD~@V~@TJe@q@S_@Ey@_@:}hB~AQHiJjEEx@oCbBl@xBEx@_Ab@AXXz@E\\Fn@c@~@i@`Bc@TnAx@lBd@z@A`@\\dABXJvB[jAFZgC`@m@R[`BQv@]~@Qf@Oh@Yt@}Bx@w@Ry@Is@P{Ai@Cc@c@e@u@YS@_@TWDe@]MEy@f@w@c@KkB?kEE:`ZmuA?F@P?vCfIEA~F|AHVp@SpCfKAT`@Ci@A?_FGKc@i@m@_@iCkCiBo@_C]E_@mAuAKc@Lk@?_@U}@C@u@O?:z~JcxCL?~DaBfAk@tDg@v@yAO{@`Ck@NoAxBgA@s@w@o@@_AhD_AfBqB|@gAzAk@`Ai@t@q@bB^`Bv@vAaAdAk@`B[`BA?yPAsJyDV}Cp@gBFwAi@wB]uCJsCk@cDYeAh@iAWUm@eAHgDxAeCcAMjAyBOe@]wBDyCh@iFb@iCPaBEeCp@jCp@sDTmGKuAQiBz@kBq@dBk@aAa@wBCqAIoAVcBt@oBGoDl@{COqC@J}@wAQ{C`@?|A_AoAoABk@cBhB}@tBg@GoBwBgAaCNeBj@gCnBvAp@yDR?dBcCmAwB~@\\hAaBbAgBgAgAuAEmBmCFsCLeCp@Ep@hAr@eAt@Jn@bEdAjCNdB]\\p@`BrAZj@rBbAnCDlAh@D`AtBJxBpAjBnBd@lADtBqCNm@|Am@jAkCSyDh@cBd@gAn@{BZiBh@eDDkBHNtA_@bBgAnBsC~AmAa@u@eBr@}CdAs@_Do@oBeAw@eAFaAbAuAxBiAuBiBj@yA^{CeAWiDZgBHqAY}A`@yBx@]d@qDF@rAa@|ByANgAx@qCu@_BoBaAm@mAxAaC~BmBvBf@|@eCv@yAx@}CX_A^g@rAmALg@b@GpBhAb@dAb@dDb@|BpAfDNtEUtC?fBFrAdA~Bl@nCbCpBzAsAO_DcCqEsAuCIwAp@|A`A_@jB_@jAaCp@eDMcBoBEfAaAb@zB`A|Ex@`Bh@nBfAjAGBsAmDsA~CBnBJ`Aw@?gCj@]`AP`@YjAhA\\lAb@l@h@N^BHXvD?vC?l@PhBfAJF^f@zA?`B?l@NOPI^@H`Cp@fBNrBr@X?^OJMAIUa@o@w@[{@RuATyAfBo@MQNKX?TOBWRJXCEIVIHYlA_@nAa@`Be@|Ac@xAZ^?zBYnAL~A_@fBMbAG^OPu@`@??d@lE?vI?rI?hH?lH?dH?nH?bB?fH?zG?;neGebEkAm@gC@@PrBv@fAAT[;hxFobFlBu@Cc@o@EeFHkDv@GZhBCjBAjBL\\E;~yF_aEg@]g@@YRf@r@j@GX]CE;pcHiiFt@d@nCExBYu@m@mCYwA`@c@^;fdHgqFl@@xDEZ[iE@eAPJJ;jmHcuFwB`@Zb@rCTnAWj@e@Fi@aCBy@F;lrGogF`DKhG_@`@u@Jq@dBk@lEKrB_@e@g@mEDmB^eE?uA^Vd@sBV_ATeCDqCF_DUiEGcDDiBd@Uh@|@XrCT~BK~GLjE@;tzIgsFkCN^\\zD\\rCa@qA_@qCI;vyIguFaCRxBRdD?AOeB]u@D;vlDk_Dt@~@`AtAaA_@aAR`@b@wAXm@WcB^\\fAeAOKr@_@|@h@vAl@B`AQUqAZMrBvAz@CeAm@~AYhBD`EAN]}@c@j@YsA{@gB_D}@w@uAc@o@DRX;beGmjEmB`@qB\\Gn@iAGgA`@xA\\xCWv@k@bBt@lCp@`@y@fCHuAq@MmAa@{AgAFQj@s@Oy@Z;duFcaF_Bg@}Er@iCn@Kh@yDUgB~@qFf@uAf@_B|AvDl@iF`A_DToCzA{CD\\dAnDrBxBi@|C_B`CJJv@iBz@eCl@i@XaA`Bb@fA|BYxFoAmCtAgBz@O`@nGg@tEy@xBo@c@[tCs@pCo@A\\~GNtAc@aAgA{DAmEM`@c@c@o@_CaBXk@f@c@vCo@hEa@_AWhB}@vAEnAa@t@ZrDLjJUrE]`DOrAa@iBm@lC?^eBkAwAgBi@aGYhA~@mA|@{AoA}Fi@kDfBN`AeE];hfHufFoEB}DVrCxAvBPhBjApBC~@wAAq@s@i@cB[;|~J{lFiDiAmEaAwC@iCMLjAjAb@|ABxDh@~CNfCU;t}K{gD_BG^pBwAnAf@?z@m@d@m@p@_@Pk@E]o@J;thIyvFeELmGb@kAn@e@h@`DKbD_@~EC_B]vBWFe@;|`KqvCr@JbDk@\\c@vAa@P]fBQd@u@GWiBT{@N}AHa@b@q@l@cBh@i@v@;xzJsgFoCR}FDaBZiBh@zBXtFdAzBdA?j@fGn@r@k@dFs@i@k@eAgAuAaA`B}@qIM;|oI_lFwAQiBDQn@|@n@pILzFj@vC@L_@oEk@bMJjCQiCaB}A[yG`@oDz@oDDnC}A{Ae@eBJa@n@g@b@;zkIkcFoBf@}@`B_@dAgDp@sDn@Jj@bDF_Ad@`@b@rDMjD[rBDzD`@|FLpDHt@m@fC[vAJzBoAaAIyCQmCBaCO~DWtEFlCAt@c@gFg@xC?lDYsAiAeAg@kG}@eBRp@l@}E]iCp@qBq@{A^oA`Bs@g@fAgBwAMcBN;zxHebFlBaAuBo@wBRqDKY\\|Al@wCj@PxAbDd@~AGdAe@vFkAA_@kEJ;blI_eFeCCkATvA`AzCeAa@M;xrHwnFkAl@Cr@l@hAbDHjBOAy@bDFDmAiBBwCa@kCDGM;`kH{zFeA]eBGj@UgFE_Ct@iDTaDPoA`AwB^fC\\xDjAnDDnEKjBi@Ac@oAYvD?lB_@|@m@cAk@;d}G}~FsCQsBCcEOsCe@{BDkBZkAu@cCOsDKoHCu@J_HQyEFwEDkGFuEJuDZBXrFj@pFRxATyE?jFz@`DZjDpAlEN~@RlHJgCJbAPqAp@|A`@xCZn@f@jCZMViDCCVjGz@dG[dHNrCK|DEJo@yDUp@gA}@EiGh@fC_A`DSoAe@qDW[a@jCg@j@s@qGDoAH{Cc@`FK|IDnDa@rAg@rB]Ta@;`jFwqE~@\\nBBXo@i@w@{AMmAXAj@JL;xkHexE}@f@~@`@dC]pAHfCk@wA_@eAi@iBZ{@P]P;rhE{zCa@GcCXeBh@CPp@@~B_@|Ao@;`gE_rCc@p@gAJ{AAn@f@d@F|Bk@X_@e@_@:z~JcxC{G?gH?cB?oH?eH?mH?iH?sI?wI?mE??e@a@?Qt@_@NcAFgBL_B^oAM{BX_@?yA[}Ab@aBd@oA`@mA^IXWHDHYBSKCVUNY?OJLPgBn@UxAStAZz@n@v@T`@@HKL_@NY?sBs@gBOaCq@AIH_@NQm@OaB?{A?_@g@KGiBgAm@QwC?wD?IY_@Ci@Oc@m@]mAkAiAa@XaAQk@\\?fCaAv@Q`@jBn@dB`@hB\\r@z@PT?r@_@t@i@@Hc@]TFZbANn@AhAPj@Bx@DpAZqCQ]PjC\\~@@AM\\Z]DTfAfAjAFYTC^YSt@WPAd@^d@v@nAHC_@cAr@e@JqAPh@U~@`AOcA^C~A[DK`@MbB~@jAfBZ`Az@p@Dp@b@L`@lB`Av@l@n@z@NdAQdAa@tAk@dA?j@o@rB@bADd@V|@\\Jp@KNk@b@Ut@uAl@mANe@ScAXu@lAsAf@MdBj@NCp@o@|@WnBJxAIjADh@NQX@h@UPPLd@Md@PfAAhAu@vAJfAU|@DrAVzAhAbBj@t@n@Tj@@bAEp@Q`@f@@dAUlA_@Zm@TeAz@y@`@y@p@cAdAg@pA@~@lApA[r@_@Vu@`@s@z@k@p@_@b@c@lD??h@nA?dE?bFeAvCo@IS~BHnBFPq@~@y@n@KH[v@Eb@YzAIXOJw@`BcBpAkCAUj@a@jAsALoAt@w@UqABuA^kAg@}AK{AKyAPeC^uAZm@KSoC`@u@|AWYNqA`@qA;rdNw}@QFOLYb@BBd@T^NLNXMC[Pc@EKOODSEGG@e@N;nfN{_AFJ`@DNSJG@EIIc@HYN;zhNeaABJr@CEKq@B;xlN{bAGD[`@BDFA`@CLUBC[M;~pNmdAAVJH`@QEGMIW@;dgOu{DmAFId@|@N~@Q|@[cBO;z}MctDcADi@\\tAn@bBd@r@YNm@{Ac@s@M;pwL{xE@rJ?xPaB@aBZeAj@wA`AaBw@cB_@u@p@aAh@{Aj@}@fAgBpBiD~@A~@v@n@t@e@vA_@ZuA`CqAt@}A~AE|CCtB[lEgB~AQnDc@hCFbEm@vBi@lBRSdAv@DpBTvA`@nBRLy@m@aBiB_@ZW~Bv@bA`AnCdAiAp@~AfAhBh@bB\\Xj@zCr@^l@rBj@bAG|AZdB`@pA^jD\\NQmBm@_B]kBw@{BIo@i@kC{@USiAa@OkAs@{@rB\\^Ot@b@`As@Xb@d@q@bBf@z@?Hy@Qe@~@a@`CPrAm@bAW@y@jAi@e@y@qAw@c@q@oAGeANoAo@gAFkA]Pm@v@QiAe@|@?hBT\\TlAUlCJpCWh@g@|B{@kCg@}Eq@qA?Jp@qECnA}@zBe@dAq@`Bi@fC_@w@s@qDC}Bm@Uo@gBo@_BI}Dm@{AFyCu@wCTgAj@k@SgDDBVwCPeBIqE\\_EHmALeCQuC\\mBL;twOifE}@P}@IqAXcBLHJjARjAUd@QvADVGEe@:_pGyxCjAbArAFBbBv@l@dE_@fApDr@TdEf@yAlDbAXGv@|@Mp@c@rCIdDAb@HlCi@x@RNz@bDa@`ALTj@x@PbCdAh@fAd@?Zo@|BATqAn@AGcBvBgAjDFrBL~AyApAe@zCgAPG`Gx@CpJp@BdAmAbA[pBRj@`@DWYi@Rc@rBa@j@yAv@WB_@aBFCgAsAOwALQaBP}@bBDrAWrBj@|ARp@OIs@~@aAhA@tAcAy@kAZSoAmBeBx@KgAmEmB{CA}EdAuBf@iBi@}CA_Cr@]]kCBWo@`DcA_Bo@P[_BYfAcAm@a@uJc@o@WyFc@yAi@sDT_@dBgBW_C`@Ft@_BC{F_Bd@^_ClA_F|Fs@s@iCv@oCWw@Po@v@eARi@h@aCKs@z@:{mDa`CBqJaGy@QF{CfAqAd@_BxAsBMkDGwBfAFbBo@@UpA}B@[n@e@?i@gAcCeAy@Q]HrA~@iAd@eAYwBt@~BfAjAIh@@L[Sm@bCV^~@n@t@rACXj@iAVUhAv@dBjAUv@?A}@bCi@hBq@~@m@pBeAp@eB`@QjBBd@SHoAfCu@rAx@rAb@Op@pB@:swLbGmDbAwDx@eAr@u@p@Ox@eD|@Yt@|AHW`AwA`AaAhBw@ABj@mAN\\RiBh@HZbAFVYtAKbBMlA_Ax@w@r@wA`Ck@rA\\|@^MhAnA`@t@OfBC@eI@eI;_|MlJe@^Kr@^XPy@Vg@j@_@x@i@fA][Wu@Za@Ti@Vg@h@;ywMfQt@Vr@Vt@?pA]v@[G]yALu@GOo@MAIt@w@G[a@w@c@H{@{@ASP@t@`@|@r@FNZ;sbNtO]To@~@o@`@LZZHj@e@j@_ARkAMII\\:swLbGAdIAdIxAqAdBSVZ|BBi@qA}@[XkBn@sA`EuApAGtC{A\\n@d@HTe@?i@lAq@kBc@gA@FYpC?f@{@xAQh@q@eCWs@_@_Df@Od@[~CgBz@sAiBqB{@wA?uAb@iA`@kBR;oeKxZKR?\\~@hAtATJKIa@i@}@aBe@;mbLpTHkAQc@Sa@U\\?n@p@bA;koJ}Kv@xAgA~ANl@oBzAtBJ`@bACxA~AbA@bBf@xCLc@pBj@f@{@dAEp@_@vBb@b@o@`ABpAINeCn@[n@uALwAI{A{@aAQ`AcAv@_AS_AFy@s@o@G}AZqAUs@iCe@a@a@qBsB?uAN;isKvGmB\\c@jArAi@rAGv@DdAAWw@{BC;okKzJdASRi@eBEW`@b@`@;ynKyEEv@{@FGf@BvAr@IN|@i@r@ZJf@_A\\_CSmAa@e@;c_KwAsBCaBgAQTnAbBjAP~ASdDDvALLjAyAvAu@k@yDa@Fl@j@Mj@x@vAd@_B~BPb@wApB?`At@\\d@c@o@qA`Bf@X[Mg@fAy@GaBbA^IrBClC~@Nj@]]{AN_Bh@A^cAi@aAMmAq@wCUg@sAiAmAZ}BL;}vJ`_@dCeA}ASs@\\c@^DXh@@;ezJtYaAGyAc@Lv@tCZdCK?e@oAS}@\\;qpJbY}@GWh@pBRdALt@?a@y@w@AYa@c@X;_rI`SMb@_EHUi@yDn@c@`AuCPyBz@pBd@lBi@xABfBG|AQrBe@fAIh@JtDg@Pk@zAEeA_BwBDqAd@g@F;eeIjBOdAa@v@iAFo@~@VzBBzCnB@rAsA~BqAh@{@jAqAp@iAjAkCvAsAZuAd@mAxA_Ar@sAjAw@fBoBFq@_AByCRwA`BmA`Aw@h@}AjBeB@sAbAy@rAkAl@f@pAy@`@c@@:nuEncDe@l@q@hAaC|@kCVj@p@~ABp@a@z@AjBA?}E;`sDl}AXnAXdB?bBTTD~@Ft@_CrALdA}@j@Bn@~A~BtCt@fERlBIUz@RjAQp@z@`@dBL`Bc@d@XMbBcA\\u@_@]r@zA^nA|@LbBVt@|A?nAr@ZhAaBhA_BR`@xAtBv@`ArBzAf@f@n@_@fBaAx@h@EzAOpFMh@y@CiAbAD`@c@HiBmAk@]_AHq@s@uAc@cCHy@k@SHe@n@Sa@i@l@e@VqBi@SPyBWgBYwA{@c@\\aB?{AkAaA@sAw@_B?{AXQl@mD}@eBHaBc@yAaA}AeA}@\\g@U_@BeDmBq@a@gBJWqAyAcCVy@fAg@oAqBBORwDbDqANyBhAeBd@Mj@`BvCeBZoBLmAO{AkAOwAq@Sq@x@@nAtAv@`Af@pB`BbCfC:nuEncD?|EkB@{@@`@f@rA^p@Cz@GfA]fBM|Bw@dBu@hCoBqARkCbAeCb@q@m@a@cA{Ai@eAJ;nxE|u@q@bAMfAs@h@^`Bu@nBg@hCgAMKV`@fBlBp@CdDT^]f@dA|@`A|Ab@xAI`B|@dBm@lDYP?zAv@~AArAjA`A?zA]`Bz@b@XvAVfBQxBh@RWpBm@d@`@h@o@RId@j@RIx@b@bCr@tAIp@\\~@lAj@IhBa@b@cAEBhAi@x@qFL{ANvA?n@VxAb@N|Aj@@nB_@pBeAzBy@^_A[y@p@aAJiDi@_BiBmAvC]}AwAa@eDoBb@s@oE`AY^zB~@M_@mCa@yDm@cAZaBFoBi@C{@aDeA_Di@sCTuC]qAL{B{@yBQaE_@oE]}EDcDTmCs@WYs@:uzA`MQzAHr@Sx@y@v@u@|Bf@IdCNXJ\\~@Wj@PtBJdBYPeAd@[QGjBjAAh@u@b@i@lAMTu@z@^nAM`@k@~@Il@@D]`@Cl@E|@Nj@AVFEuB`@e@F}@M{@Re@@}@vB?Gc@p@?DP|@BXx@LVv@M^L`AFd@s@V_@Z{@XiAdHAb@JZAh@LL_@YIAk@QWc@UYHa@e@u@@EZe@P{@_Ay@o@W_@@qAi@aBm@s@aAo@K_@Ac@Oa@By@KwAS}@]u@E{@GeAg@q@s@a@sA`@}@d@iAHiAR]}@MGm@JoBq@e@Ra@AMWe@IiAH_ABa@K{@rAk@J[Qm@Fw@UWh@wAbADrBg@L^b@f@Xd@r@Rl@DnAVd@?jAZZBz@LFHt@Yl@EvB:}`CfDx@qA@kJwAqBY_@aAAwAeAaCCyGkHeAsAm@}@?s@?cB?i@?A_@Am@Mu@Io@a@e@?AZHx@?r@Rb@ZjBn@nB|@~BtApCtAnBtBfCbBpAtC`BzAjAlBxBTr@VV:oyBrMnCcBDy@hJkEPI?kB[g@q@aAc@gAj@sBJq@n@eA}@y@cAaAs@N?v@a@`@eA?}BrA_@@UCWJaAF]i@yAi@i@`@cA?vApBAjJy@pAdAf@Vh@d@FLdA^f@R`Af@`@:wkAuXjAk@`@]D]Oi@?g@x@_AJi@AWd@]?y@Te@`@DIe@Yi@Jg@a@_@TUY}@m@iAuADBkK?i@sB??gEqK?cK?kK?a@`BTPMfBc@tBe@Xw@b@r@x@hAN\\\\H`Aj@rCKf@PtAf@`Bz@p@h@jAHf@n@\\\\fBAxA@mALAAq@Ja@r@g@JgAKiAl@EDTz@BW\\Gz@t@t@p@fAr@JrA{@d@THZr@RBR`B?LSfACb@PZIr@y@P[fALXl@XxA`@R^HcAf@:oiAe|@CjKtAEl@hAX|@UT`@^Kf@Xh@Hd@a@EUd@?x@e@\\@V|@Nr@h@fAjB|Al@~AEZHI`@r@b@j@d@|Bf@VWNARXpAFO[^cALi@j@Ox@y@Uo@k@H[Gw@@t@{ACaADaAf@_AIo@~@A?_Ah@c@k@cC}B}AEaCe@kEUi@h@c@?]d@YV{CcBw@mK~DoK~D:b_Fs|@It@Ff@VNY\\@ZbAQl@F|@Gl@Pt@]G_@}ALiAFc@Ul@k@Ae@~@OU[}@BuAN:`_Fkw@A[X]WOGg@Hu@MOmA?y@XYAQ`@w@AB\\m@Bo@b@d@h@l@Ul@B`@CPPd@DNW^Lf@bAXOB[:adHe|FwEWaEr@eF~AVxAxEJtG[dDe@lAgAfCScGcA;k`IwvF}Fv@\\h@rPd@uDcCqAIkAD;ypL}lFiGBgJt@lAhAnJAdDTdE_Au@cAaCS;enMmjF{FXrBf@~CIxDg@W_@yDN;atLgdF_Bg@{BImCd@KXvC@jEKPC;ckC{zFcEQwC?SXy@W}AOsCTd@NdCJxAFLNtBPjBWy@_@~EC;afAwhDvD?zBIUk@iC_@iBNk@NJZIX;efDoeFoFuAXm@}Es@kIaAkIQkDe@aEKeAf@bA\\`Jp@pHn@tH~AtC~AzC~ASrA_EpAz@FdIKXk@tD[Lu@eBSBw@eEsAzAM;s}LyfDa@~A@`Bg@dBeBnDrC_@|@nCaBdBBdAjA{@~@lARsAKaBJkBWkACeCx@aBGgC{Am@d@m@k@MY`A;uwK}bCLQ?q@q@CMuBXsAuAc@yBPaAaBc@mBe@c@s@yAbD\\vAf@vC?f@}AtBgAlD_@d@aB`@}@d@i@|@eBvAc@rC]dC@zBPpAp@u@VAv@v@^xAhB?j@jC|@vBc@vBFr@a@z@IpCdAbCNzAV|BOzA@|@s@~Ao@dBK|BJ|APlCg@RkAtBYxAKnBg@fBdBi@z@`BdAnCYbBCbAm@fBAtA]vCl@~DtAfBPf@Fr@{@`CJh@i@dASn@w@v@QnCVhCw@r@r@~E}F~BmAe@_@zF~A~ABGu@~Ba@fBV^eBrDUxAh@xFb@n@VtJb@l@`@gAbA~AXQZ~An@aDbAVn@jCC\\\\~Bs@|C@hBh@tBg@|EeAzC@lElBJfAdBy@nAlB[Rx@jAuAbAiAA_A`AHr@q@Nl@z@~ANbBfB{A|AHbAkBtBz@f@NVj@EdA{@ZC|@W\\g@|AU|@NNQfCo@rCOrAQJJ~BsApBe@tAy@gAOsAsAv@g@qCg@@UxANCk@s@[_BGOa@Tu@g@s@?]rC_@x@?|@m@lAN|Bc@ASb@i@nAEF]YS~@y@fBH\\CXTd@CV_AVa@SGoA@g@U\\Y`AQEQh@Q|@aAUYHo@`BUr@HLWhBW^{@Ho@n@Wk@_@\\{AgAy@NQqBu@fBo@sE_C}Ay@e@q@rCeAg@_AxAiAcAuArBqB{AkAxCaAOeAoAIiDg@gBa@cDz@qGVyJnBkAn@E`AlBt@bDX|LkAhAJcDhAEl@EdBaC^mAVKo@z@i@_Ae@qF|@sAWbAiAiFaB{AD}Ab@y@eArA{@o@{@fA}@wG`@w@v@|BJ?t@mAb@{CUW_AoEo@}IuAkADbBz@{BHgAa@{DAsCi@qBz@qBaAhBy@u@a@eH^iC\\kJpBaAs@dBs@@UvBI_@m@t@mA@_@wD{AaAyAiASgGXUv@~ApA_A^_@bAVhCmB|@h@`AbElCqBLg@c@mBWYq@wAo@z@w@o@aAlBIVu@oAeB`CoAqDcATgAq@As@v@f@~AkBPl@gAgDe@oEEwDx@vAsAJiBmDUqFDwEMnAs@qBaAsBAaEq@gGMa@YeGIqAT_Fs@wD@[k@_Bi@kFi@iD^fCXaFL[p@{AWcH?aFp@oAd@Xr@lBZdGv@jA\\{BLsCXyASq@~@k@Y_DOaIPWl@aLLEkAsEP_D?aDr@m@~@z@h@}BlA{Ch@aBiB_Dl@iD[aE^iA[cDLhA}AcCi@g[~@uAz@cGjAsKSgEPqAf@HhAyBZeCSqDA{DP}DImDvA{B_@pA_Am@k@}HZoEE_Hn@kCj@uFjAeGbBH|@cAVVgAoGLcE|AbBj@`DHB`Bf@R|AAjAc@bC[Tk@dBOpBJt@a@Ue@vBVk@n@v@h@`Cj@~BEyAr@y@pAm@ZKh@XXxDUvGjAvAHxCfAnCz@b@l@nCeAbGnAl@e@~Ah@dCK^~@vB`BCf@qBTLpC|ABh@rAi@h@nDr@`@pBtCVZdBnCzAd@cAh@qCv@}Eo@iCsA{@Co@{CUqD}BmDeBsDoAoAmCxBHz@pA|FlBpA{B`G`@xFfDqA|@|EXzCHGgAzCOzBp@pHQfI\\bIbE~JjF}CJq@|@_BT_Aq@mBFoClBCrAlAbBFvBl@~CtCnC`@dAfCrBdCrB`Ax@bCx@~@@|@o@dCfAN`@;hkU}bCLQ?q@q@CMuBXsAuAc@yBPaAaBc@mBe@c@s@yAbD\\vAf@vC?f@}AtBgAlD_@d@aB`@}@d@i@|@eBvAc@rC]dC@zBPpAp@u@VAv@v@^xAhB?j@jC|@vBc@vBFr@a@z@IpCdAbCNzAV|BOzA@|@s@~Ao@dBK|BJ|APlCg@RkAtBYxAKnBg@fBdBi@z@`BdAnCYbBCbAm@fBAtA]vCl@~DtAfBPf@Fr@{@`CJh@i@dASn@w@v@QnCVhCw@r@r@~E}F~BmAe@_@zF~A~ABGu@~Ba@fBV^eBrDUxAh@xFb@n@VtJb@l@`@gAbA~AXQZ~An@aDbAVn@jCC\\\\~Bs@|C@hBh@tBg@|EeAzC@lElBJfAdBy@nAlB[Rx@jAuAbAiAA_A`AHr@q@Nl@z@~ANbBfB{A|AHbAkBtBz@f@NVj@EdA{@ZC|@W\\g@|AU|@NNQfCo@rCOrAQJJ~BsApBe@tAy@gAOsAsAv@g@qCg@@UxANCk@s@[_BGOa@Tu@g@s@?]rC_@x@?|@m@lAN|Bc@ASb@i@nAEF]YS~@y@fBH\\CXTd@CV_AVa@SGoA@g@U\\Y`AQEQh@Q|@aAUYHo@`BUr@HLWhBW^{@Ho@n@Wk@_@\\{AgAy@NQqBu@fBo@sE_C}Ay@e@q@rCeAg@_AxAiAcAuArBqB{AkAxCaAOeAoAIiDg@gBa@cDz@qGVyJnBkAn@E`AlBt@bDX|LkAhAJcDhAEl@EdBaC^mAVKo@z@i@_Ae@qF|@sAWbAiAiFaB{AD}Ab@y@eArA{@o@{@fA}@wG`@w@v@|BJ?t@mAb@{CUW_AoEo@}IuAkADbBz@{BHgAa@{DAsCi@qBz@qBaAhBy@u@a@eH^iC\\kJpBaAs@dBs@@UvBI_@m@t@mA@_@wD{AaAyAiASgGXUv@~ApA_A^_@bAVhCmB|@h@`AbElCqBLg@c@mBWYq@wAo@z@w@o@aAlBIVu@oAeB`CoAqDcATgAq@As@v@f@~AkBPl@gAgDe@oEEwDx@vAsAJiBmDUqFDwEMnAs@qBaAsBAaEq@gGMa@YeGIqAT_Fs@wD@[k@_Bi@kFi@iD^fCXaFL[p@{AWcH?aFp@oAd@Xr@lBZdGv@jA\\{BLsCXyASq@~@k@Y_DOaIPWl@aLLEkAsEP_D?aDr@m@~@z@h@}BlA{Ch@aBiB_Dl@iD[aE^iA[cDLhA}AcCi@g[~@uAz@cGjAsKSgEPqAf@HhAyBZeCSqDA{DP}DImDvA{B_@pA_Am@k@}HZoEE_Hn@kCj@uFjAeGbBH|@cAVVgAoGLcE|AbBj@`DHB`Bf@R|AAjAc@bC[Tk@dBOpBJt@a@Ue@vBVk@n@v@h@`Cj@~BEyAr@y@pAm@ZKh@XXxDUvGjAvAHxCfAnCz@b@l@nCeAbGnAl@e@~Ah@dCK^~@vB`BCf@qBTLpC|ABh@rAi@h@nDr@`@pBtCVZdBnCzAd@cAh@qCv@}Eo@iCsA{@Co@{CUqD}BmDeBsDoAoAmCxBHz@pA|FlBpA{B`G`@xFfDqA|@|EXzCHGgAzCOzBp@pHQfI\\bIbE~JjF}CJq@|@_BT_Aq@mBFoClBCrAlAbBFvBl@~CtCnC`@dAfCrBdCrB`Ax@bCx@~@@|@o@dCfAN`@;nqPo~EKCuA?oC\\FJfBV`CDlBDP_@_Ci@;oqPo~EKCuA?oC\\FJfBV`CDlBDP_@_Ci@;ogBunCYWgAT_@BKRO@?Fo@VgBCR`@lBPfCx@v@SUo@jB[QS}Aa@LK:xuFwrAm@EcA@AXlBNDe@;brFosAoAj@PfAPKAs@j@g@@K;jsFwmA_@@a@rA?x@VDXy@b@]S}@:f~D~`DwBy@sAV}@g@oAj@\\b@fC\\j@c@tAl@p@m@:in@_xFe@a@sCC}Bb@gIhAzFf@v@hAtAPn@rAvBBvE}@yAc@rC[bEsAlAoAqGc@u@b@mCA;e`BkxEhDf@nAHi@eA~Bg@zC`@p@fA|Al@jBY`CDnBu@z@Z|@BL`AzDOZt@~A?`AfAbBlBxClCc@`@`@f@bBA~@|AEbC_Ap@`@tBrAbAj@x@`A}@dErBdCVhCq@b@kB\\gF{A_AgGsAcEeBwDkCoFaEgDiAqG}B{Ek@cDDwCsAuDDsDSyHfA`CZmB|@;stAeyFrCt@`HJdHOP[nCAlBm@uH[oCVeB]{FXcE`@;glAirF|Eh@pDWeAYz@_@mESg@d@oCT:bqCeaGoI{@}IB_Cc@aJI}WJqRnAxDd@|JBxOHq@PaJKmHb@aE_@qAb@jBx@}Fc@eNg@iHRy@h@vKfAv@V~HNeFDrBfAnA~@AnBwB`AzCBbD^wDr@WtAhBF_CtA|EFsBf@^b@lCLhC@{BbAAj@dEi@r@XgCXaC|@e@nApDPjAe@zBy@a@bArBt@gGBiCBjGvAnGnAdH`@lB?fBd@hChBvEdAbABdCVnCVrA|@@dAp@`AbDnAg@lAj@pAr@`BjCDrCqAfE?`Bu@`AaBlD{Bp@aALyAhC{Ac@iA`Aa@aBuBuCe@g@g@SmApB`@t@NxALxBa@FaAg@u@}AAkEXjD}@xAa@bBLrAYoB{Az@e@nAeAvBiB~Be@Ai@jGy@tEGhGBrFFrB_@lD}@eG_@iEEjLY`Fg@Mg@yJo@oJo@e@c@lGc@wAg@wIeAqCIf@k@kF[sHOqH?mB^gGw@oFd@kCFoE^lFu@Mi@:mvE|vC_A^}AJCRZj@xCF@u@Mi@GS:oeKxZKWuAUeAC_@Ke@Jd@XfBj@rA\\?]JS:ar@hxAo@q@g@ZOh@m@F}@Pu@EyAs@?qJYN{@|AH|@U`@gAIq@k@o@]Wo@q@Wi@Jo@\\oAB_AWI]Qo@u@G]e@a@aAyAkAmCgAg@?o@Pa@Ku@Ho@jCYdAPnBGb@p@Q\\FFZZd@?`@{@t@y@IUk@kA?XfAJrAXl@bAp@RLh@r@Zp@v@fApBfBdAz@jAj@fBf@p@BLZz@Mp@PjBQ|@Jf@EfBf@tANz@d@l@@h@c@`@Aj@k@BLL[Ay@`@aA_@S@kA`A}Ap@sAfAaC;qyAnyAj@_@l@Tt@d@t@~@kAjAa@IS_@u@OQ_@]o@`@]:qyAnyAa@\\\\n@P^t@NR^`@HjAkAu@_Au@e@m@Uk@^:~lJudBoBG_CIHRwCn@cFdAeE?oA??i@mD?c@b@q@^{@j@a@r@Wt@s@^qAZ_AmAqAAeAf@q@bAa@x@{@x@UdA[l@mA^eATg@Ad@tAPfAFdCHp@Qt@_@n@SlAaAhAUx@g@p@iBXi@h@wA[kAIiAQ_AQ}@g@Wy@GsAQ]cAYiBWwAB{@GWR@p@t@x@V|@QNLj@XlAXYR@R@`@z@RKHB?NzAA|A??v@l@?e@`@c@VKROF@`@~B?n@nAMRJT@\\pBkBr@_@nAYx@FnAb@p@HdAYjAQzAm@jAMnBo@rAm@X[v@EdB_@h@k@jBy@p@}@Vq@a@IH[UYAa@`@m@He@`@s@tAaBdBmAn@_AtAg@PWM}@p@Wz@o@VeAt@Gx@s@l@q@D]r@kAb@kAAg@hAe@^Bx@[Nf@On@IjAa@f@iAdAQVMDM`@Q?S~@]XU`@}@r@a@zA]j@Yn@Er@o@Bg@j@c@l@@Ph@b@N?Z}@~@w@hAo@p@YAiALu@n@]bAk@LJVY|@Wz@y@GGi@Dc@e@Ck@lAgAx@[b@}@d@aAl@oAf@yA:`sDl}A_AIcBjAe@AeB~@oAt@w@bAh@n@Yv@h@~@pBv@hASt@HzAi@bA@z@w@E_AUU?cBYeBYoA:xeDnhBXw@i@o@v@cAnAu@dB_Ad@@bBkA~@HcCgCqBaBaAg@uAw@AoAp@y@p@RQy@My@?w@b@Qb@Nd@CJe@H{AP]bA[f@RhBQEgCZw@]UHw@[k@QmAV}@t@[Hg@My@~DCd@sB[A?k@R[By@x@]~@?f@[bASf@e@nBOjByAGaAJe@IkA`CPt@b@tAh@V\\p@@hAGx@Nj@KEwCpAz@vAAd@u@`AESi@v@}@f@yAYQ?i@{@]Hu@Ya@Em@sBcAqASKMyABm@qGAk@Ny@j@c@?gAw@OSHCe@x@I@_AcE@_@a@[^Sz@QMw@t@mAEQ_@iAUi@QKi@gA[DUrAGN}@EcAl@YSGiAJmAX]WgAOoBe@c@e@L[s@CWTLj@c@NUl@Zb@NrAYr@Gl@{@l@q@DIS_@Cm@Q_@Yw@FWCu@FISPSI]i@Hm@Iy@Rk@T][UBMZo@Ee@e@_@iAy@{Aa@CYv@u@lDu@NCdAjApA_@\\oDNCbBkAaA}Bb@eD|@o@x@Nv@sB_@aEt@uCCsCpA_CnBkAZuABc@^a@~BOz@d@dDr@~@jCjC~@pBhAtAX@ZhAGxDZxCH`A^f@PdCdB`CNfBpAh@T|@lBAzCf@fAj@nBZrBnAtAbBLhAOv@PbBTp@dAt@nBnDvAnAbAl@l@~A`Av@:fxEfa@iAFq@AW]uAi@u@c@aCQHjAKd@F`AkBxAoBNg@d@cARg@Z_A?y@\\Cx@SZ?j@Z@e@rB_EBLx@If@u@ZW|@PlAZj@Iv@\\T@_@|Aq@zAAlD\\n@vA@t@f@tBNSpBCf@nAx@gAbCWpAxAfALf@iCt@oB_@aBr@i@LgAp@cA_AkBh@sAUa@Pc@g@q@AuACeAUa@tA_D:lyElLxACJLpARrBbADl@X`@It@z@\\?h@XPg@xAw@|@Rh@aADe@t@wA@qA{@DvCk@Jy@OuA~CT`@BdA@tAf@p@Qb@T`@i@rA~@jBXr@r@VbBw@Fi@dEcBrDmBjA}@h@qAO[rAcCbBwD|AgEf@k@^iAlAaAfAg@a@m@n@}A]eAoA_AKh@ZVAb@g@Gi@Ji@p@w@i@QaA}@wAwBg@mBgB]_ALkA[IaAn@_@l@m@Xy@fBkALu@[c@P{@GmAl@`AdB]@q@t@:~oE}BPLR{@Z_@^`@bEAA~@y@HBd@RIv@N?fAk@b@Ox@@j@l@pGp@u@\\AaAeBlAm@z@Fb@Qt@ZjAMx@gBl@Y^m@`Ao@ZHh@Wp@a@ZNrAMVi@R@bBy@L_@e@EBq@Wc@o@Gi@}@g@s@d@WSy@V{AUYNuAf@s@Kq@_@FS]Vy@KMs@@kAeAg@IAa@QsAy@m@}@AGUmAHoAs@e@Uo@o@c@DYXR`@~@PVp@f@ZZb@JfAZx@s@FKl@UTGf@Jb@CTWFW`@_CGy@JgAtAg@IgABw@Ic@NPt@T`@FfAS`A[\\CTp@p@c@TYb@]`B:vpFaZJLWx@R\\^GJp@`@]Ru@WYXEPa@p@[j@DRb@f@VTBHRo@v@ZJLLl@DP{@JP`@ERg@h@GXKh@?@TJMCSGS@QMKRO@g@g@Gc@b@@Rg@BGG[Xq@Gi@Y{@Sa@]w@DBHw@Bk@P_@\\e@Z:|`G{\\f@FAf@SNLJAPFRBRt@URUIQBUZWd@Q`@MF[XQEZRVT[^ILS?]M_@ZMUQOMaAXUK_@FQR[FWUYt@e@f@o@j@:ldGea@VTZGPS^GTJ`AYNL`@_@l@g@Ta@h@_@p@k@IOOLGE_@CKWM?@q@WAS?UY]RIKQKc@[ASG?MWIAQNSBUKW?c@MKMc@@HHBTIb@Vb@Hf@Bj@EXAj@LHHh@EZRVCZON:xbG{m@b@AJLb@LV?TJRCPOH@LVF?@Rb@ZPJHJ\\STXR?V@Ap@L?JV^BN_@^GGg@LKREj@JBM\\OTS\\GUYFSEQo@[m@e@IBUQ[AIFOCm@Fm@A_@KKI_@BWFYASIm@LO@]R[Tc@L[Z:fvGal@]FUR]NCLk@KSDMJFf@HVx@Ab@Ih@Sv@EZUCMa@YQIBKUE:d_Hml@A]KULSo@oA_C?Aa@NGJSb@Wd@a@m@??w@}A?{A@?lAFpB]?_@PGO]Ll@d@n@ZDPGRTXTDCJPH`@XBLp@Q~@?l@Sr@i@:puGsv@?OICSJa@{@SA?LS@@XNj@GNH`@EHJp@RZP@Pb@\\?GqB?mA:x|DgOMZb@d@nBd@fAN\\VlAYhAKRFm@XDbAO|@sAFETfAZJh@h@PhATP^lADv@u@\\aBXc@b@Uq@q@BUZ]RaAGgAUa@Qu@b@Ov@HfACf@HfAuAx@K~BFVa@VGBUKc@Fg@TUJm@r@G[y@KgA[c@g@[Wq@_AQ@Vx@J_@j@@t@j@x@e@lAk@EUgA^c@BiA{Bi@Lm@c@_@c@dAeA@_Av@C^yA@kBIw@j@mAJu@]AY{BEwBArA\\a@n@oADiAp@QnAq@Ag@VnAx@Fb@a@d@VP|@NAl@ZZcAjA:toD}DVBv@G^Xl@P^BHRp@Ez@m@Fm@Xs@OsA[c@Tm@b@OMk@VUr@BbAkA[[@m@}@OWQ`@e@Gc@oAy@aAb@}@`AAp@e@Bu@n@g@`@NxA|@XEVPr@k@fA_@?Mx@{@tA:jiDgFx@Sl@Hh@IH\\QRHRt@Gz@uALy@^?j@gAQs@DW}@YOyAwBRIQoAEkBXr@tAGbAg@z@Pj@Fj@Xh@:l`D_Lx@zA^hAd@d@n@DL[TC\\Zj@UYi@Gk@Qk@f@{@FcAs@uAa@JiAViBrAOf@;iRqyCo@XoCPp@bALfAXPl@IAXfAv@@j@o@Ma@h@B\\]b@b@^YjAw@LJh@zAx@bE[pC^Jz@rBLnBm@b@TvDm@f@e@s@{@QgEdBgBhAq@xCg@HgAaCUgDX^qB_Bj@gFmA]qAwASM`@m@@m@f@eAn@s@GwAl@UF[A;iZedCaAg@OtA`@lAj@SVcASc@:pjFNMjA\\~@lBfBvBf@|@vAP`Av@h@h@q@h@Kf@F@c@[WJi@s@iARk@d@l@z@k@S[PyAc@OQ}@e@_AFg@w@UcAg@cBx@SAWh@sAL[Oq@`@i@V:bnE{x@q@HQRVVjA?x@BDk@MMqA?:jqFyx@aAHu@VOZdA@\\Nv@Ox@c@KWi@EW@:``GmgAuADmA@}A`@g@b@}AKa@VuA|@}@l@_@A{@RFZiABkAh@JT`ALbABbAGnCHcAw@h@Y~@E`@[Vy@v@B|AY\\U`CO`@Qc@Y`BCfAr@f@?NVn@Jj@Iu@]Sc@m@Us@SiAIYI:o`BpdAt@I`@Jn@Qf@?~@m@lAO\\}@?c@h@IpBmB\\y@TQd@oAoBH_@Ja@Aw@_AuAsAc@EKc@y@g@kAMEd@sAAm@TUVm@Fs@^?|BPdABhAO\\Jx@LHZfAfBpB:_{A`dAlCfAxAjA`@`A\\d@t@FPn@H\\~@VnACn@]h@Kp@VVn@n@\\p@j@fAHTa@I}@z@}AXO?cHaBACcJiACyCc@e@h@_Ag@]?w@UQFe@nAUP]x@qBlBi@H?b@]|@mAN_Al@:e}@jlA?pJxAr@t@D|@Ql@GNi@f@[n@p@hAkAd@gAVaBVgA`@yC@wBJu@f@i@p@qAt@wBT_AnAaBDkAo@Q{@Q_AB{@j@OEsKEeAn@qFNwDi@qAU_ADg@T?Fv@T\\?~@f@d@i@xCb@hABBbJ`B@?bH:fs@oi@f@mAp@a@k@So@eAWs@a@_@q@Ho@Uw@Ao@\\aAX{@hAcAbAC|@Sx@c@ZId@D^LDt@GFHT@fAWn@?vDCZH^At@NNmAyABWOQ?e@Ui@Rk@@k@UR]`@P\\Af@W^@TVlB@:~b@{e@E_@He@b@[Ry@B}@_@QQy@_@CcAZy@Se@FOUoKAUeANKp@oLn@oLyCAqIxEoIxEWn@}@Zm@NA~@mBIAdFv@bAF|@xANfCFb@b@~@B~@?XSt@L|Ah@R^jAj@LXh@Rn@MZXLbAnApAA`@Zh@Gx@h@NTJNi@\\HNAP\\lA?ZOJH^]E]JITFC_@SYf@i@JYTURCVL`@LXTj@GZYNCXLN?Dc@:ht@s`AUa@gK@RqCWq@}AI@_GgID?wCwJpFxC@o@nLq@nLOJTdAnK@NTd@Gx@RbA[^BPx@^PbAcAz@iA`AYn@]v@@n@Tp@I`@^Hu@[o@M}AJcBJq@Iq@Xm@r@k@:mGqRrAJVeACcFRUBo@`@c@\\]Ks@a@KSi@q@IU]_@]c@?mAx@B`@Ux@Rf@IZn@|@\\\\R~@A|@B`D:mm@mfAWzCe@X?\\i@b@Th@d@jED`C|B|Aj@bCi@b@?~@_A@Hn@ZDB^P@bAmBVClAv@lA[t@EZLx@Cz@h@p@BxBs@l@Vr@Ad@e@bBc@jBJXRLx@Zf@DxAlAy@b@?^\\AcArBW@o@v@_ALm@Go@_ACc@c@gCGyAOG}@w@cA@eFmCk@aHcEuI_E}Cj@w@t@gAc@:mGqRCaD@}@S_A]]o@}@H[Sg@Ty@Ca@EyA[g@My@YSkBKcBb@e@d@s@@m@WyBr@q@C{@i@y@B[Mu@DmAZmAw@WBcAlBQAg@f@JPB^rAlAZ~@Lr@RTRdAt@h@Np@Tf@Hh@bA`@v@i@d@@z@x@Z@n@~AXdAfBb@d@Cd@TnAAt@}@^iAfA_AhA?vA?:il@eg@g@~@E`AB`Au@zAv@AZFj@ITn@y@x@k@NMh@_@bANZp@dBVPFjAIh@F\\o@t@G`@c@r@m@^Cl@K\\Ft@nAWnAY|BCJEz@Jz@Kn@DbDAOoAf@aAl@ORm@XMA[YeAo@_B[A{@y@e@Aw@h@cAa@Ii@Ug@Oq@u@i@SeASUMs@[_AsAmAC_@KQf@g@C_@[E:yAka@Jr@]\\a@b@Cn@STBbFWdAnATTc@X_AFq@UyAXc@HmA?iAf@q@E_@wA@:Ama@D^g@p@?hAIlAYb@TxAGp@Y~@Ub@zCx@v@`@xAZxA[Ee@j@wAYoBi@sAXmCLkAAw@mDCk@D_@Om@F:`X{^KI[NmA?Q]O@]IOh@UKi@Ok@TQ`@m@Ra@Wm@CeAXYlCh@rAXnBk@vADd@l@@bAS~@@vBNbA\\bBb@RAGqAIM@e@j@i@^GZYUm@Ho@C[O?Ek@FSIMc@KVoAVi@I_@SG:xi@if@o@?gAVUAGIu@FMEEb@O?YMOB[Xk@FYUa@MWMSBUTKXg@h@RXB^UGKHD\\_@\\RFH^Wh@WnAb@JHLGRDj@N?ZCRh@ZARSEg@h@}@XJR@ZD?e@NYC[Ti@Zc@nA?VPX@PTJZr@j@j@{@f@e@VMXSJk@LUZOk@o@]@YQU?OMF_@IIAa@:bs@ue@u@O_@@[IwDB@`@HHG^NLT?XP\\Aj@n@t@i@h@EV[AO^UDS:jY_WBZIn@Tl@[X_@Fk@h@Ad@HLFpAX?dBo@zAkArAu@bA_AW_@E]k@u@o@m@SAYKi@|@Df@SR[@Si@[B:jh@yZs@k@K[QUYAWQoA?[b@Uh@BZOX?d@[En@l@j@t@D\\V^XGfAg@r@u@Pc@JiA:zOm_@Fy@[i@@a@oAqAMcA[Yo@Li@SMYkAk@S_@}Ai@u@MYR_A?Fn@Ml@w@~@An@sBV@bAT\\p@HRh@`@JvAAl@G^Nj@ElDB@v@MjAdAYl@B`@Vl@SPa@j@U:qtAkO`@J~@ChAId@HLV`@@d@SnBp@l@KLF\\|@hAShAI|@e@rAa@r@`@f@p@FdA~@EbAOz@r@r@|AJ]Bm@l@_@b@s@Fa@n@u@G]Hi@GkAWQq@eBqAGSYO@WV}Bg@k@e@s@c@Ha@[I_BD}Am@gAkBs@i@}@OKh@y@~@?f@Nh@E\\a@\\kAj@w@f@?^cAr@i@j@Wz@kAd@O^:ux@}IDz@\\t@R|@JvACx@N`@@b@J^`An@l@r@h@`BApAV^x@n@z@~@d@QD[t@A`@d@XId@a@\\Nf@j@pAiBkAw@d@aAa@WcAKGm@s@n@yAD]o@KaAHmAn@{@k@sBXShAFZs@Gi@}BBoAXoAVGu@s@}A{@s@cAN_AD:gb@aFo@E{@J{@KKDFh@[r@iAGYRj@rBo@z@IlAJ`A\\n@xAEr@o@Fl@bAJ`@Ve@`AjAv@fBeB`AqAz@eBAa@U_@WgAUiA_@EqC??wB:c]cFcD@?vBpC?^DROa@oB:a_B`Yi@Xg@N_APw@\\o@j@WrANZRnAQrA\\`@^|Au@XnHpAIdAjALx@f@Jb@b@DtArAv@~@`@@^KnBIPG?Gf@U~@EpAT`A}@bAqAE}HoE@Fc@Mc@Po@Ko@H_@a@BE\\m@A_AHa@j@oAL{@_@Ut@mALc@h@i@t@kA@FkBZPdAe@XQKeBQuBVk@]_AYKeCOg@H:keBz[aBPSZa@l@[fCZjA[`Ca@Ac@^i@hAI~Bj@R\\dA`A}@FeAUm@Dg@f@YZHv@o@t@Y_@}A]a@PsASoAO[VsAn@k@:_kB~b@kAGwBZYKeACa@]{@@mBe@oAy@Oj@BbBKvACzCQp@\\dAf@dA|@|@zAd@pBn@nBjBd@PdAfAh@TFfAo@jASx@?\\QC@`BNl@UNLh@h@b@pA`@vBt@j@b@Gh@YFFr@jA?Hk@Lm@Fc@QoBXeAn@kCgBqB[gAMIKy@N]CiAQeA?}Br@_@l@GTWl@UrA@De@HeAoHqAw@n@[Ig@XEf@Tl@GdAaA|@]eAk@SH_Ch@iAb@_@`@@ZaC[kA:gcBprATj@x@Hz@u@?a@[e@G[]Gq@PMl@Ij@:sg@|Mb@TPV@j@XHXiAg@k@]Oe@`@;oe@`Ri@M[@c@KeH@YhA[z@W^e@r@aAG_@Mw@LMWYy@}@CEQq@?Fb@wB?A|@Sd@Lz@G|@a@d@DtBWGk@@}@Om@DI^Jn@Qn@Lb@Gb@nEAD|HcApAaA|@vDh@pFOdAo@rKDNDz@k@~@Cz@Pn@PH}@MwAa@{AEk@_@yAWg@y@aA_@k@IiADw@\\c@X}@V{@CS_@g@\\_BTcAp@}@IS:e~ApFEd@UVA^XRd@t@b@b@h@BDwBXm@}@F]y@s@F:snBeeBP\\b@MRbAWHXLBXo@KAd@p@~CHYv@qC]_@FE[o@SiAMYAAa@@IQYAAh@LLA@:}nB_gBX@HP`@Ac@oAq@gAAAk@BQf@v@d@Vt@:yyC~e@Yh@Y`AOvBYl@Hn@P\\`@y@PZQjAFh@ZTDtAf@rBp@hC|@|Dd@hCj@rBpAVvAh@v@YnAc@Zs@DwAb@oAFgAQgAm@Q?a@o@iAG_ATo@R}@F{Ac@w@K_Aq@Cw@Se@Qk@Aw@w@qA}@]q@Lk@k@Ju@eAA{@a@k@a@j@:smBkaBn@JCYYMVIScAc@L?|@L\\:fs@oi@mBAUW_@Ag@V]@a@QS\\j@Tj@Ah@Sd@TP?VNxACKk@:s\\u}Ah@sD|@g@@WnA{@HkA}@w@WqAN_BSq@kBi@gAJBr@sAe@GRp@p@?l@a@VLtA~@p@Qv@s@@Wl@e@NBlAp@Z\\^dAd@Kh@Fh@p@V:bZstAAQ?G@uBaDiAcBOqAYe@q@sBg@EiAy@Gk@e@cCOQg@XSb@iBD{@b@_A_Bw@kBO}@i@_B]iDQeDGq@L}Ae@kBAg@VcAERp@O~AVpA|@v@IjAoAz@AV}@f@i@rD_@vAEl@PpAGl@Lt@I|@f@h@y@hACh@c@v@o@QmAl@k@|@tI~D`HbElCj@lBH@_Al@O|@[Vo@nIyEpIyEvJqF:anBgdBQ]oBd@cEiBg@xBRLfEr@cBbB`@NN`@jALVb@h@\\nBOBMq@_D@e@M]?}@:e`DwjAQECZmAOqA@{@BeAcAiA_A_A}@Q`@MnAr@?F~@QLl@R?h@Zf@Bh@RRjHq@d@eBBU:w}CklADgA[s@YK_@^?x@Tz@XD^S:}tCu|ASj@FV_@hAfABVo@xAIiA_BcAF:oyBocBf@yB{EgBe@wBFiAu@Wq@_Ak@MsBJc@Xo@Q_AvBaA\\Gx@p@b@VlAeA|AyBv@q@jANfA_@?Ar@u@t@x@EbAGhA~AvDGzGgErCgAvBY:okD}eACi@[g@?i@m@SPMG_As@?k@bAw@b@iALy@Pm@v@Y`@c@J?Tb@z@NZh@^d@dAj@ETVNp@KbAFJl@?~@b@Fp@VR|@?f@VAh@n@Zv@I`A`@n@B^cAlAeDkHcBaAgEl@eA;ynDkoAPa@[a@KHFf@LP:qiOtp@}@v@^L`@k@CY;ghO|o@LYBmAo@^QnAZKRB:q_Iae@VyB_AqAaCS}ALqAf@m@eAwAd@W`AJvBfDlAi@z@fBFtAf@rAOf@s@r@eB:ygIsk@|AM`CR~@pAWxBxAm@rA@MoAvA@FlBt@pC^vAEfAaABg@xAQvAw@v@{@Js@r@^f@`AJFq@pAk@PPd@e@Pq@t@w@n@o@Nx@Ru@K_A]_Bo@eBu@}Ad@yAAm@Jw@`AoAVq@a@Qc@wAf@aA~@gAn@wAi@Qm@kBeAEy@i@y@Wi@^Ez@cABVhBAvAiBy@]Ny@ASa@kADkApAE`BoAtABtA^j@:qnIkk@vAe@l@dApAg@_@k@CuAnAuADaBjAqAjAER`@x@@\\OhBx@@wAWiBbACD{@h@_@Sc@uAaAIVs@@LqBs@My@lAk@zA{B?e@vA~@XZb@wBz@qAtB_AvAkAdAWdAPbB:{wHy~@x@Vx@h@dADl@jBh@Po@vA_AfAg@`Ab@vA`@PWp@aAnAKv@@l@e@xAt@|An@dBHiA]kA`@{@GkBf@s@^wBP}Bj@qA`Ap@nBdAx@G|@Wc@{BT}AlAqBKc@x@MfAqADoAc@NAgAo@WHi@Ua@CgBmATm@qACo@w@sABy@aCcAgAPF}@a@QFe@{@G_@z@k@VCjABpA~ArAJtBiBOWzA_AR\\pAiAd@k@PgA[Cf@tA`ARb@:aeIw_@uAg@gBGh@{@gDmAKwBVaAQcBVeAjAeA~@wApAuBvB{@[c@_AYd@wAzB?j@{Ax@mAs@WoA?aBKsAu@q@d@yAPNx@o@f@cBXbCtArA|ATdAkAhB}A`CyA|@}@nAm@xDLnDrA`ApB~@pApAzB|Ab@_A[cAhAw@:gwKocCMPd@Ej@`@\\`@CfAr@TPPb@ZbAPh@XBj@JHg@Ny@j@NVh@FdABf@l@j@CDHp@SJPZHBSXGXOYk@WKFQWu@DQx@In@YqA_AmBu@eAgAm@^uABLu@yCi@g@w@_Ax@:iiK}tBEIk@Bg@m@eACi@GOWuAtBW`A?pBb@v@zAPnAh@xAHHw@QiAj@gBiAQbAsA:gqGayCgBQ_EuAwCm@uA\\gB@cAl@cBBoCXaBeAh@{@gBeBoBf@yAJuBXSjAmCf@}AQ}BKeBJ_Bn@}@r@{AA}BN{AWcCOqCeA{@Hs@`@wBGn@hAfAbBYh@w@McBNkAc@oA^{AdAJ`@lAIpCJdA\\hA`AvCd@bBt@dBUv@Gt@~@_@d@O`@bA`@fAr@tBb@tCB~C`@tBt@j@]vB?rC}@bBMbCLlEUnB@x@{@l@{A|@KvB}@dCMvBOb@k@g@sBdAqAlCc@rAu@XeA:coHiwAGd@`@PG|@fAQ`CbACx@v@rABn@l@pAlAUBfBT`@Ih@n@Vt@}CX?P~@t@s@]y@m@Cm@uAx@OzA?~AMFcAn@EnAi@b@bAgAr@|@d@Tb@}@XNz@a@jAOpALb@dA?xBREjAt@x@nCbAnBtBjA|@`B`A?l@p@VxAb@n@D\\jAU`CCrAh@|A?hDr@Dl@jA]^xAZ`@bAf@\\|A}Al@kCf@cB`@o@t@_BV}BP}@xAiCh@_E\\_C?yBR}AnCz@fAK`CwBo@e@\\e@rBuAaAaA{E?RuAv@q@HmA`Ak@mBgBsBDgBgB}@eBaBcB@gAuAy@nAo@b@cAb@wAq@i@wCVoBO_BsAkBtBHpAe@p@@r@fAM[lBaB~@kCdA~@j@f@|AaBd@}Ap@aCv@iCJy@r@kAFwBVsAAKg@L}@Gk@}@SGlAARyAd@_AOsAFqACE}@f@_@oAK{AiAqB_AsAVgAi@m@|@`@h@kBN:s`H{cA@fAb@OEnAZs@Dq@Po@h@y@zACGf@\\v@j@SLPZId@INqA`@kAO{@|@YUc@}@e@fAs@c@cAoAh@o@DGbA_BL{A?y@Nl@tAl@B\\x@u@r@Q_AY?u@|C:q}GyuAg@^D|@pABrAG~@NxAe@@SaAiAu@YeAVu@@k@X:krGcvAFj@M|@Jf@rA@vBWjAGx@s@hCK`Cw@|Aq@`Be@g@}A_Ak@g@WoA\\eB`Aw@La@n@mARoAj@qBTsBH:grF}mB~ArAnBNvCWp@h@c@vAc@bAoAn@tAx@AfA`BbB|@dBfBfBrBElBfBaAj@IlAw@p@StAzE?`A`AhAW\\gAjAkAxDP`D@jCLe@sBoCs@Fm@n@OBwA|Ak@h@{@n@s@eDp@cBM{@JSUeAFaCg@CuAw@w@iA?K[kAMc@Hg@[D{@i@{@_AYf@aA_BB[c@Bg@q@i@Jq@Vi@y@k@kBSqBKs@Qy@KiAn@]jAcDf@:{nEwsBw@?kAT]JgA_@a@P_@k@{@@OOIg@i@a@u@TH\\]DHrAg@^c@Sk@I}@m@eAFeB?QZx@Jr@PpBJjBRx@j@Wh@Kp@p@h@Cf@Zb@~ACg@`A~@Xh@z@Ez@f@Zb@IjALJZhA?v@v@BtA`Cf@dAGRTz@KbBLdDq@yA{AF_AjAOF_A^oAi@u@j@O[gAg@{BgBb@iAKUm@mAMw@_@SoAsAQOc@o@X]B:_sEasBw@eBTiAhAWYk@sABo@u@_@_AcCWRl@MZi@Ad@\\jBOHx@kBG{B^}DOW|Aa@I{@TBd@Ox@dB?dAG|@l@j@Hb@Rf@_@IsA\\EI]t@Uh@`@Hf@NNz@A^j@`@QfA^\\K:w|EacCUk@aAMcD`@O{@y@SmCh@c@IeD@sCHq@b@}@LLV|Ct@b@f@~BJd@~@hBMbAR~Al@MVZT|DNzB_@jBFIy@kBNe@]kAH_CgAvBu@dAXhAe@sA_A\\I:acDqaCk@a@qBScAZeAlAq@CqBANq@sAc@sAy@gCt@InAe@RkBCa@Pq@dBqBdA_Al@iBp@cCh@@|@\\Cn@YNb@rAPRnAv@^lALTl@hAJfBc@FuAhAApByAnAInBq@dAIj@P`AAfAv@vARPeAMiBlA_@YeA`AEUsA}AVwA_@hA{@Zw@nAXHfA^_A:wvCo|At@u@@s@^?OgAp@kAxBw@dA}AWmAq@c@Fy@`A]~@wBv@oAS]^qBeA]Od@q@l@cALc@CuBgAe@G]\\`@n@}@r@WC_@hA}AReAp@mCP{CYIWwASgAw@aA@k@QeAHoBp@oAHqBxAiA@GtAf@zBZfAk@Nh@t@_@nAG~@kANG~@xAzAo@r@i@z@}Aj@CvAo@NGl@nCr@d@rBzD]lBWnBKh@yBn@QlAPbBn@xBa@dBkA~A[`A_BhAcCt@N~@a@d@f@:snBeeB@AMM@i@Wu@w@e@Pg@j@CHmAWg@[UYUEw@_@RmB[u@PqA?sBe@u@@oBOp@~@t@VGhAd@vBzEfBbEhBnBe@:ipCexBb@Bf@y@?Oj@?\\YR@f@[hAYIo@Pc@kCMSXe@NRXu@`@Z^i@Zk@NAbA:ma@}vDk@y@sAcAa@uB~@q@DcC_A}AcB@a@g@b@a@yCmCcBmBaAgA_B?[u@{DNMaA}@CeCn@{CbAAxCa@f@jDZ~AdAMz@|CnA`EvAfAjCgAdA}Av@zAnBfBVd@fDv@|AxBIv@nArBB^}ArAqBjAmC:awAonDiBVMVs@IaBTIn@TX}@`Ai@PDPaAP]Xf@TnAARFW`@W~@tAD\\TDp@f@IxADXWd@Pd@OlAAnBWdBGjABv@Xn@B@k@\\m@{@U?e@Zg@Bk@_B@mBe@Uw@qA_@Fm@{@OkBe@:ibByaDe@BYU]BgBI_Ax@XRG\\oADc@h@@R}Bb@mAO}@l@y@?sC^?\\f@r@Ut@N`@~AFr@ZBj@nAF`A^|ADtAb@Et@NAJS^CfAUXVLIzCYDc@|AJb@t@lAhAj@On@Nj@QWKQa@[_@FQUGGL{@BYGPIEO`@WLi@b@QE_@j@[h@ChA]`AHVLh@?XVhAF`@Nl@W~@?|@Kh@TF[v@YSg@[YUDXm@yAqAq@KI[p@wAo@Cw@YkACeBFoBVmA@e@Ne@QYVyAEg@HEq@]UuAE:khAogDCj@[f@?d@z@T]l@Aj@q@vAHZp@JxApAYl@TE~Ag@fANl@Kz@Tp@c@h@LBEl@o@jAEF_@dAKLXt@SE[hAGn@_@h@_AGc@Vs@b@c@[YVs@cA]{Cm@}Ba@cBPGV_B@{BHwD?q@HW\\:at@kuCFf@v@?ST`@~@PPvA@p@TrAElCYTc@bBPHP|@Mp@Al@QOWBQ]Eq@ZMYwABgAQo@@_@TGQL_Ac@Mc@m@iA^w@g@c@GkA\\o@Cm@PFJIb@:_dAivCw@XGZ|@Rn@bAz@bAnAR|@ElAZb@LpASjAi@^KPa@PAa@_ARUw@?Gg@q@Xe@HsAKGSg@Co@MIDo@KWW_@EkB\\SI:erAuuCWMaAIiA\\i@Bk@ZD^c@PMh@a@VDNQHXFz@CFMTFGPZ^P`@VJPm@Ik@Bi@v@{@^i@^]\\I:gwAcmCk@Po@Ok@NAXn@T\\IZxBx@KhAc@tBVp@XpCEjAOf@FZi@POUQVK^Tx@[Fi@z@WJ_@t@e@oAS{@cAo@cA}@Si@U}@J_A?m@Va@OiAGYWi@?]H_@\\_@h@w@z@Ch@Hj@Ql@:yqAylDGl@pA^Tv@lBd@~AAV]p@IHYK[j@OhBORuAqB]gDDaBIMTu@D_Bn@:gtAsrDo@VIn@_@z@jBd@z@N~Ao@t@ELU`BHfDEpB\\CiAo@_A}Aa@oAjAoAASmAsAQk@LuAb@qA?:mvA{xDOPfAx@]zAj@^pA?tAc@j@MrAPIy@b@J~@c@Fw@}B[}BOkBPgBC:ck@_gDWr@ZXc@b@Wr@Fb@i@~@j@HZKVRfAPd@XfATQ\\Ih@s@Vw@h@b@l@b@LM~@FP^Un@AfAPvACLXp@[\\DjB_@RTtA?MgAq@cAnCQn@YEk@RUKcAPiB{@?Yc@Y{ARa@SUsACQTcAq@Te@Dw@kAJ_AMAd@cBV?b@eBSw@[oBf@o@^:yeAgiC[h@g@GkANqCDq@YuBWiAb@y@Jr@f@b@fA_@x@tAMdB^@p@xAFdAa@nAZhACFaAp@_@OMHKO_@e@_@n@i@Fc@WW:cqAimBJ\\nCFAOxBSQi@u@`@mAEkADBPu@K;wfAe`CiABoA[eA`@yAGAq@o@X\\|@VJ|@Cr@GvBXcAv@p@Nv@?r@s@RTWz@q@l@d@Tw@n@o@ZAv@zAY[r@|@He@vA`A@pAk@d@oAPaAd@o@r@w@D[m@q@E_@_@MAYaAIe@Uu@BOQSC:}jCesBn@Pb@YrBKj@LnBNt@ArBd@pA?t@QlBZ^SDv@XTZTb@m@e@e@z@HrAWdAx@tCJpAu@jBCVh@bAJ~Au@lB@z@cBfAu@o@mA|@o@mB_ByCCi@kA}DLwBaAuB[cDAoDdAmCf@uBOuAFuBs@iBC_Bn@Qb@Hn@iAXg@ZdA\\_@pBR\\w@nA;spAuaCeB_@uALKd@uA^PVtBDh@\\rAt@^m@ASWK]}@n@Y:u`As~B@X^LD^l@p@PG@Uv@a@Fm@GcAM_@POD_@k@o@EP[GSXWHGb@L`@Mj@i@V:wr@ipC_@JkAh@qARc@MYd@_@Zf@d@j@UdA@tAQl@@TTb@WTh@q@l@U^m@d@e@Te@h@wAd@JN|Ac@x@c@xA]rAiASGl@i@@a@~@O\\j@\\a@Aa@CAeABQQa@Ne@@?[c@IGg@oAY:_]osCCPNVm@Pq@@Fh@j@NhAKTf@l@BPOv@`@n@Bj@U`@i@n@LAk@gAw@@Ym@HYQuA?SUkB^:{Qs{CSTDj@Z@TGIy@YA:gRw}CJbAX@Hx@vAm@r@FdAo@l@g@l@ALa@oASgAF}AU}@j@w@V:qTcfDS`@XzAXb@z@?QhBv@W|@k@|ATfAGq@[wAsCiCi@qAB:f[{aCc@Yi@MWn@{@?OK{@B[p@n@X?lANNBl@j@Fg@|@Z~@c@\\LZd@d@G^f@Xr@Mr@JOoAH{@j@IVe@GaAg@c@Eg@U{@@i@Tc@Ba@:hV}rBF_@e@e@M[b@][_Af@}@k@GCm@OO?mAo@YZq@z@CNJz@?Vo@h@Lb@XEgAh@i@mCgAyBPeCAkBPqAEaDBg@d@wDl@c@UoBl@sBMEx@|AbA~BRH`@|@v@d@nAe@x@v@j@T`AjARdAjA~B@|AA~@b@d@d@n@Id@_@Zy@|AO:jRigDOdAhAxApDz@lCOqAgBr@eBgCmAiAo@Ut@Tt@}@AkAT:aeOz`AqA|@s@l@d@Vt@[fAk@`Au@`AeAJa@i@@w@`@k@`@_@Z:syNv_@[`@dA?d@}@{@VSB;gxN~\\NPhAuAR{@a@?c@nAg@n@;uuNz]f@@z@ITOEg@aAN_@RQZ;{qN`XW^CRlAi@v@c@b@a@MIm@VqAl@;ajN|Tg@^RDj@Uf@i@CO{@h@:wgPd|Bd@t@n@bAlAf@PYf@Mw@qA^w@jBg@Cc@gAa@OmAB_Af@aAAQn@i@lAwAh@gAc@Ew@t@kAX]xAgAfBAcAk@ZOjAoA^cAFw@e@s@JVvA^x@jAAX\\Ij@NP;eqObgCuAs@{@s@k@kAg@WMw@eAm@Uh@Uh@gAi@[h@?j@b@l@`AhAr@f@e@n@jA?tAd@Z`Av@bBnAl@n@ZzAA`A_@jBGNc@s@iA}BcB_AQgAe@:olMn~B{@FGtB`@`@HpAb@[dAdARE|@Cz@sALaAx@wAAm@aAH_B`@u@MmAS;eiKtcBhBp@tAVPr@d@f@tAB|@FvAQfAJbABz@r@\\Cp@Zn@^fACbA?hB_At@QAy@q@MQUBc@KeAJy@r@eBNw@Cy@f@_A@]j@g@LmAv@oALi@k@h@`@{Aq@\\]d@@s@p@mAH_@T]Iy@SWMq@Hy@g@gAGjAi@cAqAa@o@k@mAc@k@G[JoAc@{@KMU[Gu@@iB]u@k@Yu@y@q@Cg@Cu@eAuAi@tAi@Sb@m@_@o@k@RKkAu@o@Wg@s@Q?Yk@HAWk@Mo@MiAl@w@x@}@@_AHTw@o@oAm@YNYk@w@{@c@s@JsAQ@s@hA_@u@OaAXu@f@sAX[I}@\\y@[e@FWQm@p@Zr@d@h@`@@Kf@\\p@b@p@GZoAv@kA^s@`@gAx@[?s@XO^_B`@aAc@Ss@Sm@Ku@]oALo@G[Jy@MkAQSNa@Ws@Sw@A[e@e@[p@E|@YJCh@c@r@Gv@Bb@c@lA_Ac@a@h@o@d@Hj@StAOp@WJ[tAHr@_@bAmBr@eAn@aAj@JVw@|@g@jBg@Ug@j@WOQhBgA|@m@d@mAnA[pAAv@D|@m@rABxAPl@ZxAAv@PfAl@zAfAn@d@lA`@p@ZtAf@p@VhALbAE^x@b@nB@zAh@l@d@z@j@pAk@|@QOs@v@PtAfAvAYv@Ox@G~A[~@}@RkATq@p@g@~AK_@q@ViAn@dAxAPu@w@My@g@o@FiApAtA|@`@f@lAlAg@Cu@|@gAt@e@SU~B{@fAC~Ao@pDH`C`@pB`@~AE:q~FoVLfBh@ZvAVl@oAPoCk@aDeAv@m@dAo@fB:cuI{w@pA]BuAq@m@mB[w@@Ud@j@j@Tx@tAn@;yyFkcCFw@cAYxAmDeEg@s@UgAqDeE^w@m@CcBsAGkAcAg@GYdAsAt@mCb@eApAf@rBc@j@wBNeCLwB|@}@Jm@zAy@z@oBAmETcCMcBLsC|@wB?k@\\uBu@_Da@uCCuBc@gAs@cAa@Na@^e@u@_Aw@FeBTcBu@wCe@iAaAeA]qCKmAHKa@zAeAnA_@jAb@bBOv@LXi@gAcBo@iAwBb@kC}@?k@yAiBw@_@@w@t@WqAq@{BQeCAsC\\wAb@}@dBe@h@a@|@e@`BmD^uBfAg@|AwC?wAg@cD]r@xAd@b@b@lB`A`BxBQtAb@YrALtBp@B?p@~@y@f@v@xCh@Mt@tACl@_@dAfAlBt@pA~@jCZfAn@jBXs@m@Rg@mAaAr@s@vA`@nBdA|@~@`BDp@l@s@bAqANCl@mAZoBeAyAd@_A@Or@lCZl@t@`Bp@p@fAiBt@g@`B{@zAcAjA?jA~@XWt@{@\\NpAXnAv@FfAjBpAbCzAvBhCzAhCrApBJz@j@b@_@v@n@jCp@hBN`@hBv@DXgAWg@dC_@n@NbBYn@g@Oy@xAQp@e@rAt@`BJnA?r@Vr@LMpBr@AHWBg@fAZj@QhAe@]qA~@SV{AhBNKuB_BsACqABkAj@W^{@z@FjBOa@i@l@}@fAh@rAWpB~@zAhAnAJj@Yt@AdAWt@X`AhAFmA|@RrBIpBUnAk@lAS`@o@v@MdBaAnA]f@VjCeA`B_AZmBgALAs@d@q@IqAjBuBbDg@\\kAhAo@P[Ny@Ce@z@U`@HV}A[ULW_Bm@cASiBLe@_A_CKc@g@}Cu@MW:q{JgkAz@~Cj@rAr@uAJiA{@aBoAkAm@\\Pz@:s_@qqC}@LIQcBQUb@mCXHn@Wh@nAMpAb@Ep@JZ_@p@}Ar@s@pAmBnAmA?WTZRyAb@iA\\uAr@IRP`@v@m@vAOf@~@gAd@Jr@h@Dt@tAh@F?_@Uu@SSd@y@\\q@h@M\\i@~@Qj@g@hAGlAk@xAaAbAy@^aBp@KnA_@n@Jx@n@f@DKi@v@MXkAc@_@\\c@C]k@To@Cw@a@QNm@CUg@iAJk@OGi@;cm@evBkAIb@nAM\\Rr@jAe@r@IhCs@Kq@uBFeBI;gZy~Bq@]y@dALbCj@Eh@`@d@[BwBTy@w@D:_^yjD~@LjAKf@w@@eBOY[]wAGc@YoA]Br@Z^I\\w@LXd@\\KfAfA[p@;ue@knD]r@x@nAhBw@Li@sCa@:jRigDjAU|@@Uu@Tu@sACkB|@t@dA;tH{eDOy@bA}@@AvBQVYc@k@^[t@l@D_Br@q@e@gBmAqAmAFyBGjBjBeBKmB?XnAxAxAgBFGHwAtBcAN}@pB[d@yBRJ~@r@\\g@p@xAt@bCAhDZn@S`An@zAKdAd@t@SqCiByASzCQZg@gB]t@u@QaAsCH:hl@unEV`AqBbA`CjA`HbAtAPbCMtG_@aBk@xEq@qDQB]pEWaA_AwCM{C`AwCu@}BZcDs@eDD:_pCyaC[BeAz@k@DOW{@g@s@r@s@dAm@D_@XpAFPlAPb@b@TAp@VB|@s@a@o@\\]d@FtBfA@cAj@Oh@[[_@t@a@SYd@ORYWQiA\\u@DMKp@u@YM;eoCaxBbAMp@m@Ne@SA]Xk@??Ng@x@:{{BwfCKKsAPsCNgCn@OP}@O}AT]f@}@VXLq@t@LJt@EhA]VPjCL~Ao@hBBMi@VcAx@e@v@Ib@_@:sxJuf@r@kAuABa@b@XtAh@q@;a~Je^Y[I}@w@ENbAiAaBH~Ab@`@\\|@^\\|@eASY;}iKiYI`AEx@`@xAb@eBn@r@_@hAZl@tBy@ZgA]o@~@o@\\h@n@ChAv@N]g@sA}@[u@e@c@l@kA[Ok@gAADmAoAn@Gp@Gb@;iqJc\\bC~Ao@eAgA}@{@eAu@aBOnA`Av@r@bA;i}J}w@Nh@a@dAXrAz@^NpAUnAu@Hk@K}Bv@Ht@_@VHl@lAo@d@u@Vd@~@{@zALp@UEi@_@W\\WLb@n@y@Ni@B_Bg@^K{C_@yA{@?}@Z]YIX;k|Jub@No@{@^_A?@h@l@h@~@\\Bm@Gs@;egK_e@[nBjA[A`@W|@n@TBeA\\EN{@{@F@e@|@kA_B@[d@:wwHeSQQqAj@Gp@aAK_@g@WHy@z@i@`AEbAHl@I`@Ex@c@Ze@vA?`@fAF|AiAvBoAHs@x@aALqAb@w@IgATi@;koJ}KtAOrB?`@pBd@`@r@hCpAT|A[n@Fx@r@~@G~@RbAw@PaAiA`@kASSsAk@QwBUgAoAo@}@m@r@Sa@o@@E_AEo@kAeAq@mAg@?s@p@Ej@_AZsA\\Fd@`ADQn@hA`@:ygJ_PDn@D~@n@AR`@l@s@g@e@uAu@:cj@ipCsADq@UwAAQQQ@Q`@nAXFf@b@H?Zd@A`@OPPdACUIVi@Io@:kxAyvENdAyC`AzAjAsBpBbAtAyAhAf@~@sCdAd@p@|Ax@rE~BtDFnDb@bDTx@w@~A_@UaBn@yAo@{@yA}@eFkBaAUHi@jCm@`@g@@yCzCcAdCo@{@[oBt@aCEkBX}Am@q@gA{Ca@_Cf@h@dA:oeAkxCZXRf@RHjB]^DVVn@JHEn@Lf@BFRrAJd@Ip@YHc@GKMUk@@a@ICIQCGWUCOQ]?CDi@Mq@b@{@Um@JgAO_Bf@:}m@u~Co@^iAFDZu@RMYeAJG^kADm@n@\\?NPTBFVPBBH`@Hj@ALTl@Qn@BjA]b@Fv@f@hA_@v@i@r@WHi@P]gAUe@YgAQWS[Jk@I:{pBal@Jg@k@sCIaA]]iAOs@y@y@rBYzAw@n@gC|Aw@x@u@x@_@`@o@\\\\Vh@G`@_@h@{@j@_@Xa@vAg@bAAVSx@V|@m@\\hArBS:kzLmyBzAbBAfBd@nAQp@r@dA~Bn@nDDlCpBbAe@BkAlDTtBn@tB@eBhA`AfD`Ah@n@e@WyA|@]h@cA_B]s@_AcBs@iAcAeE]kBTgBqDaAn@sCcBw@g@_AyBPoBi@_AiBQw@hCBpA;}bMkhCeAi@UnBrCZvA`BzCcAv@lBlB@LcBq@mAiBC]kC[mAuBhBkA^gAT;u|KqgBu@{@y@Jg@i@iATK`@v@z@f@_@r@VXx@`A[Ao@:vtD`~@[v@DfCiBPg@ScAZQ\\IzAKd@e@Bc@Oc@P?v@Lx@Px@NvAzAjAlANnBMdB[aBwCLk@dBe@xBiApAOvDcDg@uBAu@o@wAmD]{A@}Ap@A^:oaDkz@mAdD_@bAfAZPj@B`@`Bh@~Cn@xAdAj@D\\Ex@f@~@RrADXBTZXDNXn@A^LdAEXy@Cu@P]PiA\\i@SCHm@KSBi@k@_@Hi@Yq@i@XYIsBAQH_BHe@CY`@m@QgAgB}Am@_He@:glBwzAoBNi@]Wc@kAMOa@a@ObBcBgEs@SMwBXsCfA{GfEwDFyAHWn@gACe@vAq@TO`@eAj@Ef@H`@K`@[ZM^MV_@RYESd@CTe@dBkHp@SSm@dA`AfEjHbB~Gd@|Al@fAfBl@PXa@d@B~AIPIrB@XHh@YXp@Ih@j@^Lk@\\]Fg@p@c@t@sAZoAdAeAj@O`A_BJcAC{@v@mBn@g@t@S^y@CUXs@\\Ud@kA|@oAp@cAp@?Mu@Ec@Kg@:`wCzrFq@?uCSuCR{Bj@i@z@Kj@Cp@xC^`DXzDTpERlFE`C_@Qi@sE[uA_@_Ak@k@c@}@c@_Ai@;bnExyF_FBwEHiAi@u@c@eBh@Zp@\\l@pEM|ED|Ba@?Ct@[;~eFt}EcAIsBB]s@Ec@@qAw@m@{AOu@d@Wb@i@l@a@h@Yl@Kj@Pf@Xd@tBJnBR`CAo@e@tBJnBLjA[Di@mBg@;v~Ht_F}@Q}BLqCFmBLmBKy@v@lAGxBBzBCdCDdBSr@g@;d~JdeFUa@uBPaCNwBQx@b@|AVhCGbBa@;vlKpdFgAUcBVwCf@x@C`CIfC[;r~NrtF}@e@yDNcB^kA`@[l@~DLbCc@x@c@BE`AY;nqPvgGE?wAy@sD^KCiB_@M@I?qCh@}Bi@WEcHQ_BVm@JwC^{GX_F^aKV_H[iLRoFtMiGsMuG[So@fKAbIWrAg@jGUOk@e@i@e@c@Ri@dD[jAa@zC_@sFDeFOqC`@qD]cDc@oAa@b@i@~BYrC]jEErDM`EI`Ac@~B_@nAc@\\qBo@HyA^eDI}CMqAj@}CIeCU}B[oB_@wCIBe@b@c@]c@_CQ{@`@wCSsBYoCAeCIgCUkBUwBUmADeAFsCMeCPgCAcCMeCHuCHiCCqC@sC@iCCeB]wBO}BTwBQkBa@_A\\c@b@_A`@gB]wBd@eCJsBXmCE}BQwCBeCLiCPs@i@~@a@p@c@~BGx@c@Te@`@iAkALcCD_CEuBNeBZk@b@eCDaCMgCS{BKeBVeCGuAkAoAj@sBP{BIqAf@cCByBJuBToAe@e@c@cBf@iCIeBTcA^eCGeBUeBYyBMmCK}BMaBS{@_@Uk@Jg@\\g@b@e@\\g@Xc@De@Ig@m@c@g@i@Oe@Rk@Jg@o@k@w@]_Ac@cA_@qA]e@i@w@[}@Y_BE}@_@gAQqAKgAYw@_@mAI{@Vd@`@dB\\h@RhAMrAFbAVfAXp@\\Jd@Ed@m@`@bAT|AFv@`@x@\\|@j@Nd@a@f@u@^qAVkA\\i@f@Sd@]d@o@`@[b@MzA]d@Gf@]d@Jt@v@f@x@`@dCLj@`@|@`@tCd@dCNzBRfCTnAh@~CBnDC~CFfD?_@d@wCPoBZ}@`@nB^jDIlCXDf@Bf@uB`@Sb@_Cd@sENsDZmC\\uD^yFNsFXiD\\yD`@aBl@q@d@yBc@cD[mD_@oEYqD[wFAuFLiEV_Ai@iC]}FAeEU{DUoEM{EOyCYdAc@h@a@?e@`EBlENbE?Ze@MiAm@UmCWgDUyB]yB]yAe@gCQgCMcAG{CCqCM{BSwBUmBWkC_@wA_@}A]]g@hBUa@i@cA_@gBQkBWeB_@mAg@q@m@gA[wBDo@`@wBBCe@s@e@iBHYb@wBDaCQ{BKqBDk@h@kBa@eBQqBKoBMeBWoBOuAU{@a@iAVgBKiAl@w@b@qBSk@g@eBYcCDe@b@qAc@kBKuBCiB@oBJkBBm@`@aA\\kBQuBCqB?oBAcBMiBKwAY}AQeBIkA[u@u@y@a@eBNg@b@uATgBGeAb@iAXeBWc@k@yAOgBa@aBMuBSmASqAWmAU}AJyAc@aAY}A@qAWQc@uA[qAQcBO{AGwAD}AHoAXIj@wA`@{@XwBJaAZqAZ_BDoASwAi@}ATaBJ}AJaBFaB?sAfBBVJl@~AXlAb@Kf@oBALd@p@d@n@h@mA\\qBHsBQw@e@_@e@w@]}@]Yc@s@o@_AIoBCcBKeBOq@e@[e@eAe@aBWsASu@a@y@QgAOcBHyAIaBImBBgAYq@aAe@Xm@n@uAP}AFaBIcBD}A@_AGsADkARyAMkB?{AKgBJaA_@s@a@cA[}BiA_ALkAZaA`@_C|@aB@{A?kBKkBMqA[cA[oBCiAUmARs@\\eA^mBCcAXwBX}BFeBGoA]aA_@yAGyALgBH}AOyA?wAH{AHyAQkBOeBCqB?{AIyAE[q@Ci@}@ZQl@_@f@i@`@sAPqBEaCA{AEaC?}AAcCBoBFeA\\Rd@_A\\kBToBXaCPeCNeBNqB@_Aa@wAZmA\\wAVwBHsBJq@f@oBTmAb@mBNsBAkBDwBAuBFoBLgBTgBReA\\Jd@r@b@j@l@b@`@n@h@`CNz@`@~BTl@f@bAb@fA^h@h@Xb@Hl@Cb@w@f@Ud@m@`@yDLg@j@rDLxCT|DBrAx@Pl@h@d@t@b@eC`@q@h@uAb@yB`@kC\\uC^eF^q@n@_HTSFiA\\sGYeF^kDV:ieBylBE?MWgA?{A]bAj@GPJCPFNABB@IFEPAZHPE:ieBylBQD[IQ@GDAHCCO@QGKBAFdBf@p@KTg@o@C:vE{lBc@~@Ez@c@hBYRPf@bCNj@d@x@FDhArBf@d@p@pAXbBN`DhAAtBN?At@|@B^Tj@?b@MtAJ^lA\\Dn@~BjChB^hCh@l@Jb@~EF@?Cm@e@[a@s@Da@a@eAw@_Aa@OYy@Au@c@}@aAc@_AeBAAq@e@}AImAeAq@YsAsAX{Be@uAMs@_AcAcBm@iAi@cAeB]}@iA?{@h@_BEgBTk@@:erBwcAjK?bK?pK??oJ?cJ\\oAY}@Ni@c@o@eCA_BXaB\\o@NkA_@i@]wAGeAL[n@W_@oAVmADo@Yw@pCIXZf@TjAXr@VP`@a@j@k@fAoCHHi@hB{@bBkAzCe@t@_@v@yAnBRNA`AsBxAQR:cmAwcA?fErB??h@nK_ElK_EbBv@fAb@v@u@|Ck@j@}@lAm@n@Pb@w@Bi@x@iAg@i@H}@Mu@Fm@QqADm@^wAq@WGi@Ji@eAe@]_@q@[CmAuB`@i@GsANcCl@o@vAyARkCh@iBp@q@Yo@m@VmA_@o@gAm@cAMgCRa@j@e@@]NcBJW`@b@n@Oh@X|@]nA?bJ?nJ:itC_XxGjH`CBvAdA`A@X^bA?h@a@xAh@\\h@`AGVKTB^A|BsAdA?`@a@?w@r@Oz@mBl@UNg@r@q@z@Ea@y@s@AO]@yA]gBo@]Ig@i@kA{@q@g@aBQuAsBR]iA}@l@y@WWRcA@wAf@Y`@k@^i@z@a@^b@j@`@l@GZA\\w@@WEUPT`@c@v@e@n@e@b@eItBsA?:kcCef@i@F]WW\\Bh@v@Vi@Zb@t@TQVDv@A@]F[a@m@c@k@:}wCub@?@?h@?bB?r@l@|@dArArA?dIuBd@c@d@o@b@w@Ua@c@u@a@PQh@m@h@q@?}AYkBKwA]q@Gc@Qw@C:}hB~AjEDjB?b@Jz@\\VI?kAWe@EoASm@e@s@g@Y_@c@f@MEsBg@[_AToAWeA?}@m@o@dAKp@k@rBb@fAp@`AZf@?jB:a~ApBg@v@Dx@\\Lr@G\\x@|@GIu@MGC{@[[WH{@]:_y@gdCvAe@d@i@d@Ul@e@T_@p@m@Ui@c@VUUm@AuAPeAAk@Tc@?Vj@o@d@Ln@VBPF`@VLv@:}dAgcCq@^G`ARBNPt@Cd@T`AHh@WLk@Ma@K@CU{@MUCa@Em@A:yy@mnCmA[}@Du@d@K^{@VGh@y@Z_@UWJTPQNVVGb@o@h@d@^N^IJNLl@@`@DBGKKKWL?RQNELMPGLMPDL`@VDGGd@S`@KLMXOWCMo@n@e@Wk@b@?g@e@^[Xe@:w}@adCZFDQj@n@E^RGZ_@j@SKOMw@a@WQGYNMLa@Je@RFFPV:k_AyaCFc@VIRYQWWEMa@QEMLQFMLODSPM?JVJJCFTBz@LBTJA:v_Es`@y@MSBBhArAJPG][@g@:k_B}IvAcAVi@v@Tl@GZPj@Kz@sAN_@jAe@V{@h@k@bAs@?_@v@g@bAg@_@Ia@SYyAYm@gAMQZs@x@[Hc@QgABMRaB?CSs@SI[e@UsAz@s@Kq@gAu@u@F{@V]{@CEUm@DJhAKfAs@f@K`@@p@M@AlAN\\r@@`@x@{@Ds@p@Of@m@T{@lBbA`A|@x@|@l@dA?nAV~@Uf@Z", MAP_F = 50;
 
 function decodeMap(str) {
@@ -432,7 +451,13 @@ function sunEvents(lat, lon, ms, tz) {
 /* ---------- formatting ---------- */
 let hour12 = !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
 
-const fmt = (tz, opts) => new Intl.DateTimeFormat(undefined, { timeZone: tz, ...opts });
+const fmtCache = new Map();
+function fmt(tz, opts) {
+  const key = tz + "|" + JSON.stringify(opts);
+  let f = fmtCache.get(key);
+  if (!f) fmtCache.set(key, f = new Intl.DateTimeFormat(undefined, { timeZone: tz, ...opts }));
+  return f;
+}
 // h23 rather than hour12:false — some locales otherwise render midnight as 24:00.
 const clockCycle = () => (hour12 ? { hour12: true, hour: "numeric" } : { hourCycle: "h23", hour: "2-digit" });
 function timeParts(tz, date) {
@@ -478,7 +503,9 @@ const projY = lat => (90 - lat) / 180 * H;
 function resize() {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (Math.abs(rect.width - W) < 0.5 && Math.abs(rect.height - H) < 0.5 && nextDpr === dpr) return;
+  dpr = nextDpr;
   W = rect.width; H = rect.height;
   for (const c of [canvas, base]) {
     c.width = Math.round(W * dpr);
@@ -761,17 +788,24 @@ document.getElementById("fmt").addEventListener("click", evt => {
 
 document.getElementById("locate").addEventListener("click", evt => {
   const btn = evt.currentTarget;
-  if (!navigator.geolocation) { btn.textContent = "Unavailable"; return; }
-  btn.textContent = "Locating…";
+  // only the label span is rewritten — the icon has to survive
+  const label = btn.querySelector(".btn-label");
+  const state = (text, title, busy) => {
+    label.textContent = text;
+    btn.title = title;
+    btn.disabled = !!busy;
+  };
+  if (!navigator.geolocation) { state("Unavailable", "Geolocation is unavailable", false); return; }
+  state("Locating…", "Locating…", true);
   navigator.geolocation.getCurrentPosition(pos => {
     myLocation = {
       name: "My location", country: localTz.replace(/_/g, " "),
       lat: pos.coords.latitude, lon: pos.coords.longitude, tz: localTz,
     };
-    btn.textContent = "My location";
+    state("My location", "Use your device's GPS location", false);
     refreshSelect();
     select(myLocation);
-  }, () => { btn.textContent = "Location denied"; }, { timeout: 10000 });
+  }, () => state("Location denied", "Location permission was denied", false), { timeout: 10000 });
 });
 
 window.addEventListener("resize", resize);
@@ -782,9 +816,30 @@ function select(city) {
   citySelect.value = city.name;
   updateCard();
   render();
+  const now = new Date();
+  el("announce").textContent = `${city.name}: ${fmt(city.tz, { weekday: "long" }).format(now)}, `
+    + `${hhmm(city.tz, now)}`;
 }
 
 const el = id => document.getElementById(id);
+
+// Touch the DOM only when something changed: mutating nodes on every tick is
+// wasted layout work, and on mobile it can disturb scroll position.
+const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+const setAttr = (node, name, value) => {
+  if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+};
+let shownPhase = null;
+
+// Sunrise/sunset only change once per local day.
+let sunEventsCache = { key: null, ev: null };
+function cachedSunEvents(city, ms) {
+  const key = `${city.name}|${localMidnight(city.tz, ms)}`;
+  if (key !== sunEventsCache.key) {
+    sunEventsCache = { key, ev: sunEvents(city.lat, city.lon, ms, city.tz) };
+  }
+  return sunEventsCache.ev;
+}
 
 /* ---------- the sun-altitude arc in the card ---------- */
 // x is the local day, midnight to midnight; y is the sun's altitude, so the
@@ -841,59 +896,65 @@ function drawArc(city, now) {
     el("rightLbl").textContent = hhmm(city.tz, new Date(midnight + DAY_MS));
   }
 
-  const x = ARC.x0 + span * Math.max(0, Math.min(1, (now.getTime() - midnight) / DAY_MS));
-  const y = arcY(altitudeAt(now.getTime(), city.lat, city.lon));
-  el("sunDot").setAttribute("cx", x.toFixed(1));
-  el("sunDot").setAttribute("cy", y.toFixed(1));
+  const x = (ARC.x0 + span * Math.max(0, Math.min(1, (now.getTime() - midnight) / DAY_MS))).toFixed(1);
+  const y = arcY(altitudeAt(now.getTime(), city.lat, city.lon)).toFixed(1);
+  setAttr(el("sunDot"), "cx", x);
+  setAttr(el("sunDot"), "cy", y);
   const nowLine = el("nowLine");
-  nowLine.setAttribute("x1", x.toFixed(1));
-  nowLine.setAttribute("x2", x.toFixed(1));
-  nowLine.setAttribute("y1", 4);
-  nowLine.setAttribute("y2", 94);
+  setAttr(nowLine, "x1", x);
+  setAttr(nowLine, "x2", x);
+  setAttr(nowLine, "y1", "4");
+  setAttr(nowLine, "y2", "94");
 }
 
 function updateCard() {
   if (!selected) return;
-  const now = new Date();
+  const now = new Date(), ms = now.getTime();
   const { tz, lat, lon } = selected;
   const { clock, ampm } = timeParts(tz, now);
 
-  el("place").textContent = selected.name;
-  el("region").textContent = selected.country;
-  el("clock").innerHTML = clock + (ampm ? ` <span class="ampm">${ampm}</span>` : "");
-  el("date").textContent = fmt(tz, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now);
+  setText(el("place"), selected.name);
+  setText(el("region"), selected.country);
+  setText(el("clock"), clock);
+  setText(el("ampm"), ampm);
+  setText(el("date"), fmt(tz, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now));
 
   const offset = zoneOffset(tz, now);
   const short = (fmt(tz, { timeZoneName: "short" }).formatToParts(now)
     .find(p => p.type === "timeZoneName") || {}).value || "";
   const abbr = /^(GMT|UTC)/.test(short) ? "" : short + " · ";   // skip "GMT+2 · UTC+02:00"
   const delta = offset - zoneOffset(localTz, now);
-  el("zone").textContent = `${tz.replace(/_/g, " ")} · ${abbr}${offsetLabel(offset)} · ${deltaLabel(delta)}`;
+  setText(el("zone"), `${tz.replace(/_/g, " ")} · ${abbr}${offsetLabel(offset)} · ${deltaLabel(delta)}`);
 
   const altDeg = Math.asin(Math.max(-1, Math.min(1, sinAltitude(sun, lat, lon)))) * DEG;
-  const phase = phaseAt(lat, lon, now.getTime());
-  el("card").style.setProperty("--phase", phase.color);
-  el("badge").innerHTML = `<i class="dot" style="background:currentColor"></i> ${phase.label}`;
-  el("alt").textContent = `${altDeg > 0 ? "+" : "−"}${Math.abs(altDeg).toFixed(1)}°`;
+  const phase = phaseAt(lat, lon, ms);
+  if (phase !== shownPhase) {
+    shownPhase = phase;
+    el("card").style.setProperty("--phase", phase.color);
+    setText(el("badgeLabel"), phase.label);
+  }
+  setText(el("alt"), `${altDeg > 0 ? "+" : "−"}${Math.abs(altDeg).toFixed(1)}°`);
 
-  const ev = sunEvents(lat, lon, now.getTime(), tz);
+  const ev = cachedSunEvents(selected, ms);
   if (ev.polar === "day") {
-    el("sunrise").textContent = el("sunset").textContent = "—";
-    el("daylen").textContent = "24 h (midnight sun)";
+    setText(el("sunrise"), "—");
+    setText(el("sunset"), "—");
+    setText(el("daylen"), "24 h (midnight sun)");
   } else if (ev.polar === "night") {
-    el("sunrise").textContent = el("sunset").textContent = "—";
-    el("daylen").textContent = "0 h (polar night)";
+    setText(el("sunrise"), "—");
+    setText(el("sunset"), "—");
+    setText(el("daylen"), "0 h (polar night)");
   } else {
-    el("sunrise").textContent = hhmm(tz, new Date(ev.rise));
-    el("sunset").textContent = hhmm(tz, new Date(ev.set));
-    el("daylen").textContent = durationLabel(ev.lengthMs);
+    setText(el("sunrise"), hhmm(tz, new Date(ev.rise)));
+    setText(el("sunset"), hhmm(tz, new Date(ev.set)));
+    setText(el("daylen"), durationLabel(ev.lengthMs));
   }
 
   drawArc(selected, now);
 
   const subLat = sun.dec * DEG;
-  el("subsolar").textContent = `Sun overhead at ${Math.abs(subLat).toFixed(1)}°${subLat >= 0 ? "N" : "S"}, ` +
-    `${Math.abs(sun.lon).toFixed(1)}°${sun.lon >= 0 ? "E" : "W"}`;
+  setText(el("subsolar"), `Sun overhead at ${Math.abs(subLat).toFixed(1)}°${subLat >= 0 ? "N" : "S"}, `
+    + `${Math.abs(sun.lon).toFixed(1)}°${sun.lon >= 0 ? "E" : "W"}`);
 }
 
 /* ---------- startup ---------- */
@@ -914,16 +975,19 @@ function defaultCity() {
     || CITIES.find(c => c.tz === "Europe/London");
 }
 
-let lastShade = 0;
+let lastShade = 0, debugLog = null;
 function tick() {
   const now = Date.now();
+  let mapDirty = false;
   if (now - lastShade > 15000) {          // the terminator moves 0.25°/minute
     sun = sunPosition(now);
     drawShade(sun);
     lastShade = now;
+    mapDirty = true;
   }
   updateCard();
-  render();
+  if (mapDirty) render();                 // nothing on the map changes in between
+  if (debugLog) debugLog("tick" + (mapDirty ? " +map" : ""));
 }
 
 document.getElementById("fmt").textContent = hour12 ? "12h" : "24h";
@@ -937,4 +1001,48 @@ updateCard();
 setInterval(tick, 1000);
 </script>
 </body>
+
+<script>
+/* ---------- diagnostics: load the page with #debug to see this ---------- */
+if (location.hash === "#debug") {
+  const box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 8px;z-index:99;"
+    + "font:10px/1.35 ui-monospace,monospace;color:#dff;background:rgba(0,0,0,.85);"
+    + "pointer-events:none;max-height:48vh;overflow:hidden;white-space:pre-wrap";
+  document.body.append(box);
+
+  const t0 = performance.now(), lines = [], vv = window.visualViewport;
+  const state = () => `y=${Math.round(scrollY)} ih=${innerHeight}`
+    + (vv ? ` vv=${Math.round(vv.height)}+${Math.round(vv.offsetTop)}` : "")
+    + ` doc=${document.documentElement.scrollHeight}`;
+  const log = what => {
+    lines.push(`${((performance.now() - t0) / 1000).toFixed(1)}s ${what} ${state()}`);
+    while (lines.length > 15) lines.shift();
+    box.textContent = lines.join("\n");
+  };
+  debugLog = log;
+
+  let lastTouch = 0, lastY = scrollY;
+  const touched = () => { lastTouch = performance.now(); };
+  addEventListener("touchstart", () => { touched(); log("touchstart"); }, { passive: true });
+  addEventListener("touchmove", touched, { passive: true });
+  addEventListener("touchend", () => { touched(); log("touchend"); }, { passive: true });
+  addEventListener("scroll", () => {
+    const dy = scrollY - lastY;
+    if (Math.abs(dy) < 24) return;
+    const untouched = performance.now() - lastTouch > 400;
+    log(`scroll d=${Math.round(dy)}${dy < 0 && untouched ? "   <<<< JUMP, no touch" : ""}`);
+    lastY = scrollY;
+  }, { passive: true });
+  addEventListener("resize", () => log("window resize"));
+  addEventListener("orientationchange", () => log("orientationchange"));
+  addEventListener("focusin", e => log("focusin " + (e.target.id || e.target.tagName)));
+  addEventListener("pageshow", e => log("pageshow persisted=" + e.persisted));
+  if (vv) {
+    vv.addEventListener("resize", () => log("visualViewport resize"));
+    vv.addEventListener("scroll", () => log("visualViewport scroll"));
+  }
+  log("debug on");
+}
+</script>
 </html>
