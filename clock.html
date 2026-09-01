@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Octoclock — 8 Ways To See Now</title>
+<style>
+  /* ============ base ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg1: #1b1032;
+    --bg2: #2b1055;
+    --bg3: #0f2027;
+    --ink: #ffffff;
+    --muted: rgba(255,255,255,.55);
+    --a: #ff2e93;
+    --b: #14e0d0;
+    --c: #ffd166;
+    --panel: rgba(255,255,255,.07);
+    --stroke: rgba(255,255,255,.16);
+    --radius: 26px;
+    /* size multiplier: every face scales off this, so full screen is one knob.
+       It multiplies both the viewport term and the cap of each clamp(), so
+       content grows with the screen but still can't overflow it. */
+    --z: 1;
+  }
+  body.zoomed { --z: 1.7; }
+  /* full screen on a short window has less room, so ease the multiplier back
+     rather than letting the tallest faces (word clock, segment) overrun it */
+  @media (max-height: 680px) { body.zoomed { --z: 1.3; } }
+  @media (max-height: 560px) { body.zoomed { --z: 1.1; } }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    /* -apple-system / BlinkMacSystemFont first so Safari and Chrome pick the same face */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    background: #100b20;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* animated colorful backdrop, tinted per face */
+  .backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--bg3); }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(70px); opacity: .75;
+    transition: background 900ms ease;
+    will-change: transform;
+  }
+  .blob.one   { width: 55vmax; height: 55vmax; left: -14vmax; top: -12vmax; background: var(--bg1); animation: drift1 22s ease-in-out infinite; }
+  .blob.two   { width: 48vmax; height: 48vmax; right: -12vmax; top: 8vmax;  background: var(--bg2); animation: drift2 27s ease-in-out infinite; }
+  .blob.three { width: 42vmax; height: 42vmax; left: 22vmax; bottom: -16vmax; background: var(--a); opacity: .35; animation: drift3 19s ease-in-out infinite; }
+  @keyframes drift1 { 50% { transform: translate3d(8vmax, 6vmax, 0) scale(1.15); } }
+  @keyframes drift2 { 50% { transform: translate3d(-9vmax, 10vmax, 0) scale(1.1); } }
+  @keyframes drift3 { 50% { transform: translate3d(6vmax, -8vmax, 0) scale(1.2); } }
+  .grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,.06), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,.05), transparent 40%);
+  }
+
+  /* ============ chrome ============ */
+  header {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 18px clamp(16px, 4vw, 40px) 6px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+  .brand h1 {
+    margin: 0; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; font-weight: 800;
+    color: var(--ink);
+  }
+  /* clipped-gradient text only where the engine really supports it, so the
+     text can never end up transparent-on-transparent */
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .brand h1 {
+      background: linear-gradient(90deg, var(--a), var(--b), var(--c));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+  }
+  .brand span { font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+
+  button {
+    font: inherit; color: var(--ink); cursor: pointer;
+    background: var(--panel); border: 1px solid var(--stroke);
+    border-radius: 999px; padding: 9px 16px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: transform .18s ease, background .2s ease, border-color .2s ease;
+  }
+  button:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+  button:active { transform: translateY(0) scale(.97); }
+  button:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }
+  .icon-btn { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; font-size: 18px; }
+  .toggle { background: linear-gradient(90deg, var(--a), var(--b)); border-color: transparent; font-weight: 700; }
+
+  /* ============ stage ============ */
+  main { flex: 1; display: grid; place-items: center; padding: 10px clamp(14px, 4vw, 40px) 4px; }
+  .stage {
+    width: min(920px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+    padding: clamp(22px, 4vw, 44px);
+    display: grid; place-items: center;
+    min-height: min(62vh, 520px);
+    position: relative;
+    overflow: hidden;
+  }
+  .face { display: none; width: 100%; flex-direction: column; align-items: center; gap: 22px; }
+  /* Entrance animates transform only, never opacity: if animations are
+     suspended or never run (offscreen rendering, reduced motion, print),
+     the face must still be fully visible rather than stuck at opacity 0. */
+  .face.active { display: flex; animation: riseIn .45s ease; }
+  @keyframes riseIn { from { transform: translateY(14px); } to { transform: none; } }
+
+  .face-name {
+    position: absolute; top: 14px; left: 20px;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
+  }
+  .tz { position: absolute; top: 15px; right: 62px; font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+
+  /* ---- full-screen control, inside the card so it survives fullscreen ---- */
+  .stage-btn {
+    position: absolute; top: 10px; right: 12px;
+    width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+    border-radius: 10px; color: var(--ink);
+    background: rgba(255,255,255,.06); border: 1px solid var(--stroke);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    cursor: pointer; transition: background .2s ease, transform .18s ease;
+  }
+  .stage-btn svg { width: 17px; height: 17px; display: block; }
+  .stage-btn:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
+  .stage-btn:active { transform: translateY(0) scale(.94); }
+  .stage-btn:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }
+  .ico-in { display: none; }
+  body.zoomed .ico-out { display: none; }
+  body.zoomed .ico-in { display: block; }
+
+  .zoomhint {
+    display: none;
+    position: absolute; bottom: 16px; left: 0; right: 0; text-align: center;
+    font-size: 11px; letter-spacing: .1em; color: rgba(255,255,255,.42);
+  }
+  body.zoomed .zoomhint { display: block; }
+
+  /* everything outside the card is hidden; the card becomes the whole screen */
+  body.zoomed header, body.zoomed footer { display: none; }
+  body.zoomed main { padding: 0; }
+  body.zoomed .stage {
+    position: fixed; inset: 0; z-index: 50;
+    width: 100vw; height: 100vh; max-width: none;
+    min-height: 100vh; border-radius: 0; border: none;
+    padding: clamp(22px, 4vh, 56px);
+  }
+  /* native fullscreen paints over a black backdrop, so the card supplies its
+     own colourful ground (the page's blobs are not rendered in that mode) */
+  #stage:fullscreen {
+    background:
+      radial-gradient(60vmax 60vmax at 12% 8%,  var(--bg1), transparent 62%),
+      radial-gradient(55vmax 55vmax at 88% 22%, var(--bg2), transparent 58%),
+      radial-gradient(52vmax 52vmax at 50% 104%, var(--a), transparent 56%),
+      var(--bg3);
+  }
+  #stage:-webkit-full-screen {
+    background:
+      radial-gradient(60vmax 60vmax at 12% 8%,  var(--bg1), transparent 62%),
+      radial-gradient(55vmax 55vmax at 88% 22%, var(--bg2), transparent 58%),
+      radial-gradient(52vmax 52vmax at 50% 104%, var(--a), transparent 56%),
+      var(--bg3);
+  }
+  #stage::backdrop { background: var(--bg3); }
+
+  /* shared date strip */
+  .datestrip { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    padding: 7px 14px; border-radius: 999px;
+    font-size: clamp(11px, calc(1.6vw * var(--z)), calc(13px * var(--z)));
+    letter-spacing: .14em; text-transform: uppercase; font-weight: 600;
+    border: 1px solid var(--stroke); background: rgba(255,255,255,.06);
+  }
+
+  /* ============ 1. aurora ============ */
+  /* Shadows live on a wrapper, not on the text. text-shadow paints *above* the
+     element's own background, and here that background IS the clipped gradient
+     that forms the glyphs — so a text-shadow would darken the digit faces
+     instead of sitting behind them. A filter on the parent shadows the whole
+     rendered result properly. */
+  #aurora .bigwrap {
+    filter:
+      drop-shadow(0 1px 0 rgba(255,255,255,.28))
+      drop-shadow(0 8px 12px rgba(0,0,0,.50))
+      drop-shadow(0 22px 38px rgba(0,0,0,.42))
+      drop-shadow(0 0 48px rgba(160,100,255,.35));
+  }
+  #aurora .big {
+    /* Futura's geometric bowls read well at display size; Century Gothic is
+       the closest thing preinstalled on Windows. */
+    font-family: Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", system-ui, sans-serif;
+    /* "hh:mm:ss PM" renders about 4x the font size wide, so the preferred term
+       is also capped in vw — otherwise the scaled-up px cap wins and the
+       string runs past the edge of the card. */
+    font-size: clamp(56px, min(calc(16vw * var(--z)), 19vw), calc(174px * var(--z)));
+    font-weight: 700; letter-spacing: .01em; line-height: .95;
+    display: flex; align-items: baseline; gap: .05em;
+    color: var(--b);
+    /* Futura's digits all advance 0.68em, but it ships kerning pairs for them,
+       which made the string width wander ~46px as the digits changed. Killing
+       kerning makes the width purely additive, so the clock never twitches. */
+    font-kerning: none;
+    font-variant-ligatures: none;
+    font-feature-settings: "kern" 0;
+    font-variant-numeric: tabular-nums;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    #aurora .big {
+      /* Seamless sweep needs all three of these:
+         1. horizontal (90deg) so colour depends on x only — an angled gradient
+            varies with y too and can never tile without a visible seam;
+         2. palindromic stops (a-b-c-b-a) so both tile edges are the same
+            colour, since the background repeats;
+         3. size 200% + travel 0%->200%, which resolves to exactly one tile
+            width (offset = X% x (containerW - imageW) = -2W at 200%), so the
+            loop restarts on an identical frame. */
+      background: linear-gradient(90deg,
+        var(--a) 0%, var(--b) 25%, var(--c) 50%, var(--b) 75%, var(--a) 100%);
+      background-size: 200% 100%;
+      background-position: 0% 0;
+      background-repeat: repeat;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: slide 12s linear infinite;
+    }
+  }
+  @keyframes slide { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+  /* No opacity/transform/filter on children of a background-clip:text element:
+     those create a stacking context, so WebKit paints the child in its own
+     layer, excludes its glyphs from the parent's text mask, and the inherited
+     transparent text-fill-color renders the text invisible. Size alone carries
+     the hierarchy here. */
+  #aurora .big .sec { font-size: .42em; }
+  #aurora .big .mer { font-size: .22em; letter-spacing: .2em; -webkit-text-fill-color: var(--ink); color: var(--ink); opacity: .7; }
+  #aurora .sub { font-size: clamp(14px, calc(2.6vw * var(--z)), calc(22px * var(--z)));
+    font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+
+  /* ============ 2. seven-segment ============ */
+  /* the segments are pixel-positioned, so --sz scales every offset together */
+  #segment { --sz: var(--z); }
+  .segrow { display: flex; align-items: flex-end; gap: clamp(6px, 1.4vw, calc(14px * var(--sz))); }
+  .digit { position: relative; width: calc(64px * var(--sz)); height: calc(108px * var(--sz));
+           transform-origin: bottom center; }
+  .digit.small { transform: scale(.55); margin: 0 calc(-12px * var(--sz)); }
+  .seg { position: absolute; background: var(--b); border-radius: 2px; opacity: .1; transition: opacity .12s linear, box-shadow .12s linear; }
+  .seg.on { opacity: 1; box-shadow: 0 0 12px var(--b), 0 0 26px rgba(20,224,208,.5); }
+  .seg.h { width: calc(44px * var(--sz)); height: calc(10px * var(--sz)); left: calc(10px * var(--sz));
+    -webkit-clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%);
+            clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%); }
+  .seg.v { width: calc(10px * var(--sz)); height: calc(45px * var(--sz));
+    -webkit-clip-path: polygon(0 11%, 50% 0, 100% 11%, 100% 89%, 50% 100%, 0 89%);
+            clip-path: polygon(0 11%, 50% 0, 100% 11%, 100% 89%, 50% 100%, 0 89%); }
+  .seg.a { top: 0; }
+  .seg.g { top: calc(49px * var(--sz)); }
+  .seg.d { top: calc(98px * var(--sz)); }
+  .seg.f { left: 0; top: calc(6px * var(--sz)); }
+  .seg.b { left: calc(54px * var(--sz)); top: calc(6px * var(--sz)); }
+  .seg.e { left: 0; top: calc(57px * var(--sz)); }
+  .seg.c { left: calc(54px * var(--sz)); top: calc(57px * var(--sz)); }
+  .colon { display: flex; flex-direction: column; justify-content: center;
+           gap: calc(26px * var(--sz)); height: calc(108px * var(--sz)); padding: 0 2px; }
+  .colon i { width: calc(11px * var(--sz)); height: calc(11px * var(--sz));
+             border-radius: 50%; background: var(--a); box-shadow: 0 0 14px var(--a); }
+  .colon.blink { animation: pulse 1s steps(1, end) infinite; }
+  @keyframes pulse { 50% { opacity: .18; } }
+  #segment .lcdlabel { font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); }
+
+  /* ============ 3. flip ============ */
+  /* one character per card, like a real split-flap board, so a card only
+     ever holds a single glyph and the font can be sized to fit it */
+  #flip {
+    --cw: clamp(38px, calc(6.4vw * var(--z)), calc(68px * var(--z)));
+    --ch: clamp(56px, calc(9.6vw * var(--z)), calc(100px * var(--z)));
+  }
+  .flipset { display: flex; flex-direction: column; align-items: center;
+             gap: clamp(14px, 2.4vw, 24px);
+             -webkit-perspective: 1200px; perspective: 1200px; }
+  .fliprow { display: flex; align-items: flex-start; gap: clamp(10px, 2.2vw, 22px); }
+  .flipgroup { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .flipcards { display: flex; gap: clamp(4px, .8vw, 7px); }
+  .flipsep { display: flex; align-items: center; height: var(--ch);
+             font-size: calc(var(--ch) * .3); font-weight: 800; color: var(--muted); }
+  .card {
+    position: relative; width: var(--cw); height: var(--ch);
+    border-radius: 10px; font-weight: 800; font-variant-numeric: tabular-nums;
+    font-size: calc(var(--ch) * .62); line-height: 1;
+    box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  }
+  .card > div {
+    position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden;
+    background: linear-gradient(180deg, #2c2545, #211b38);
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .card .up, .card .fup { top: 0; border-radius: 10px 10px 0 0; border-bottom: 1px solid rgba(0,0,0,.5); }
+  .card .dn, .card .fdn { bottom: 0; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #251f3d, #191430); }
+  /* each leaf holds a full-height glyph and crops it, so both halves line up */
+  .card > div span {
+    position: absolute; left: 0; width: 100%; height: 200%;
+    display: grid; place-items: center;
+  }
+  .card .up span, .card .fup span { top: 0; }
+  .card .dn span, .card .fdn span { bottom: 0; }
+  .card .fup, .card .fdn { display: none; z-index: 3; }
+  .card.go .fup { display: block; transform-origin: bottom center; animation: flipUp .28s ease-in forwards; }
+  .card.go .fdn { display: block; transform-origin: top center; animation: flipDn .28s .28s ease-out both; }
+  @keyframes flipUp { to { transform: rotateX(-90deg); } }
+  @keyframes flipDn { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+  .cardlabel { text-align: center; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+
+  /* ============ analog shared ============ */
+  /* explicit square size: Safari does not always derive height from viewBox.
+     The vw/vh terms bound it so a scaled-up dial can never exceed the screen. */
+  svg.clock {
+    width:  min(calc(340px * var(--z)), 76vw, 68vh);
+    height: min(calc(340px * var(--z)), 76vw, 68vh);
+    aspect-ratio: 1 / 1; overflow: visible;
+  }
+  /* Safari is unreliable about var() inside SVG presentation attributes,
+     so every themed fill/stroke is declared here as a real CSS property. */
+  .f-a { fill: var(--a); }  .f-b { fill: var(--b); }  .f-c { fill: var(--c); }
+  .f-w { fill: #fff; }
+  .f-dim  { fill: rgba(255,255,255,.6); }
+  .f-dim2 { fill: rgba(255,255,255,.65); }
+  .f-num  { fill: rgba(255,255,255,.9); }
+  .s-a { stroke: var(--a); }  .s-b { stroke: var(--b); }  .s-c { stroke: var(--c); }
+  .s-day { stroke: #a78bfa; }
+  .s-track { stroke: rgba(255,255,255,.07); }
+  .s-hair  { stroke: rgba(255,255,255,.06); }
+  #rimGrad .g1 { stop-color: var(--a); }
+  #rimGrad .g2 { stop-color: var(--b); }
+  #rimGrad .g3 { stop-color: var(--c); }
+  .rim { fill: rgba(0,0,0,.28); stroke: url(#rimGrad); }
+  .datewin-box { fill: rgba(255,255,255,.09); stroke: rgba(255,255,255,.2); }
+
+  /* ============ 6. binary ============ */
+  /* labels live inside each group so they always line up with their columns */
+  .bincols { display: flex; gap: clamp(14px, calc(3vw * var(--z)), calc(34px * var(--z))); align-items: flex-end; }
+  .bingroup { display: flex; flex-direction: column; align-items: center; gap: calc(10px * var(--z)); }
+  .bingroupcols { display: flex; gap: clamp(8px, calc(1.6vw * var(--z)), calc(14px * var(--z))); align-items: flex-end; }
+  .binlabel { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .bincol { display: flex; flex-direction: column; justify-content: flex-end; gap: calc(10px * var(--z)); }
+  .bit { width: clamp(16px, calc(3.4vw * var(--z)), calc(26px * var(--z)));
+         height: clamp(16px, calc(3.4vw * var(--z)), calc(26px * var(--z))); border-radius: 50%;
+         border: 1px solid var(--stroke); background: rgba(255,255,255,.05); transition: background .18s, box-shadow .18s, transform .18s; }
+  .bit.on { transform: scale(1.08); }
+  .bincol[data-unit="h"] .bit.on { background: var(--a); box-shadow: 0 0 16px var(--a); }
+  .bincol[data-unit="m"] .bit.on { background: var(--b); box-shadow: 0 0 16px var(--b); }
+  .bincol[data-unit="s"] .bit.on { background: var(--c); box-shadow: 0 0 16px var(--c); }
+  .bincol .val { text-align: center; font-size: clamp(14px, calc(3vw * var(--z)), calc(22px * var(--z)));
+                 font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  /* ============ 7. words ============ */
+  .wordgrid { display: flex; flex-direction: column; gap: clamp(6px, calc(1.4vw * var(--z)), calc(12px * var(--z))); align-items: center; }
+  .wordrow { display: flex; gap: clamp(8px, calc(2vw * var(--z)), calc(18px * var(--z))); flex-wrap: wrap; justify-content: center; }
+  .word {
+    font-size: clamp(13px, calc(2.7vw * var(--z)), calc(26px * var(--z)));
+    font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    /* dark rather than low-alpha white: reads as "off" over both the light and
+       dark regions of the moving background */
+    color: rgba(12,8,24,.4); transition: color .4s ease, text-shadow .4s ease;
+  }
+  .word.lit { color: #fff; text-shadow: 0 0 18px var(--b), 0 0 40px rgba(20,224,208,.4); }
+  .secdots { display: flex; gap: calc(5px * var(--z)); flex-wrap: wrap; justify-content: center;
+             max-width: min(calc(420px * var(--z)), 88%); }
+  .secdot { width: calc(7px * var(--z)); height: calc(7px * var(--z)); border-radius: 50%; background: rgba(255,255,255,.15); }
+  .secdot.on { background: var(--a); box-shadow: 0 0 8px var(--a); }
+
+  /* ============ nav ============ */
+  footer { padding: 8px clamp(14px, 4vw, 40px) 22px; }
+  .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dot {
+    border-radius: 999px; padding: 8px 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    font-weight: 700; color: var(--muted); background: rgba(255,255,255,.05); border: 1px solid var(--stroke);
+  }
+  .dot[aria-current="true"] { color: #0d0a18; background: linear-gradient(90deg, var(--b), var(--c)); border-color: transparent; }
+  .hint { text-align: center; margin-top: 12px; font-size: 11px; letter-spacing: .1em; color: rgba(255,255,255,.4); }
+
+  /* one knob instead of restating every segment offset, and it still composes
+     with --z so full screen scales up on small screens too */
+  @media (max-width: 560px) { #segment { --sz: calc(.72 * var(--z)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .blob, #aurora .big, .colon.blink { animation: none !important; }
+    .card.go .fup, .card.go .fdn { animation-duration: .001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop">
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+</div>
+<div class="grain"></div>
+
+<header>
+  <div class="brand">
+    <h1>Octoclock</h1>
+    <span>eight ways to see now</span>
+  </div>
+  <button class="icon-btn" id="prev" title="Previous display (←)" aria-label="Previous display">‹</button>
+  <button class="icon-btn" id="next" title="Next display (→)" aria-label="Next display">›</button>
+  <button class="toggle" id="fmt" title="Switch between 12- and 24-hour time">12-hour</button>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <div class="face-name" id="faceName">Aurora</div>
+    <div class="tz" id="tzLabel">—</div>
+    <button class="stage-btn" id="expand" title="Full screen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <g class="ico-out"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M15 20h5v-5"/><path d="M9 20H4v-5"/></g>
+        <g class="ico-in"><path d="M4 9h5V4"/><path d="M20 9h-5V4"/><path d="M20 15h-5v5"/><path d="M4 15h5v5"/></g>
+      </svg>
+    </button>
+    <div class="zoomhint">← / → or 1–8 to switch · Esc to exit full screen</div>
+
+    <!-- 1. AURORA — gradient digital -->
+    <div class="face active" id="aurora">
+      <div class="bigwrap">
+        <div class="big">
+          <span id="au-hm">00:00</span><span class="sec" id="au-s">:00</span><span class="mer" id="au-mer"></span>
+        </div>
+      </div>
+      <div class="sub" id="au-day">—</div>
+      <div class="datestrip">
+        <div class="chip" id="au-date">—</div>
+        <div class="chip" id="au-month">—</div>
+      </div>
+    </div>
+
+    <!-- 2. SEGMENT — seven-segment LCD -->
+    <div class="face" id="segment">
+      <div class="lcdlabel">hours &nbsp;·&nbsp; minutes &nbsp;·&nbsp; seconds</div>
+      <div class="segrow" id="seg-time"></div>
+      <div class="segrow" id="seg-date"></div>
+      <div class="datestrip">
+        <div class="chip" id="sg-day">—</div>
+        <div class="chip" id="sg-month">—</div>
+      </div>
+    </div>
+
+    <!-- 3. FLIP — flip cards -->
+    <div class="face" id="flip">
+      <div class="flipset" id="flipset"></div>
+      <div class="datestrip">
+        <div class="chip" id="fl-day">—</div>
+        <div class="chip" id="fl-date">—</div>
+        <div class="chip" id="fl-month">—</div>
+      </div>
+    </div>
+
+    <!-- 4. CLASSIC — analog with numerals -->
+    <div class="face" id="classic">
+      <svg class="clock" viewBox="0 0 320 320" aria-label="Analog clock">
+        <defs>
+          <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop class="g1" offset="0%"/><stop class="g2" offset="50%"/><stop class="g3" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <circle class="rim" cx="160" cy="160" r="150" stroke-width="6"/>
+        <circle cx="160" cy="160" r="138" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        <g id="cl-ticks"></g>
+        <g id="cl-nums"></g>
+        <!-- date window sits out at the 3 o'clock numeral (which is omitted),
+             clear of the hour hand's sweep -->
+        <g id="cl-datewin">
+          <rect class="datewin-box" x="232" y="148" rx="6" width="46" height="24"/>
+          <text class="f-w" id="cl-dw" x="255" y="165" text-anchor="middle" font-size="12" font-weight="800"></text>
+        </g>
+        <text class="f-dim" id="cl-month" x="160" y="228" text-anchor="middle" font-size="12" letter-spacing="4"></text>
+        <rect class="f-w" id="cl-h" x="155" y="94" width="10" height="70" rx="5"/>
+        <rect class="f-b" id="cl-m" x="156.5" y="52" width="7" height="112" rx="3.5"/>
+        <rect class="f-a" id="cl-s" x="158.6" y="40" width="2.8" height="130" rx="1.4"/>
+        <circle class="f-w" cx="160" cy="160" r="9"/>
+        <circle class="f-a" cx="160" cy="160" r="4"/>
+      </svg>
+      <div class="datestrip"><div class="chip" id="cl-full">—</div></div>
+    </div>
+
+    <!-- 5. RINGS — concentric progress arcs -->
+    <div class="face" id="rings">
+      <svg class="clock" viewBox="0 0 320 320" aria-label="Ring clock">
+        <g transform="rotate(-90 160 160)" fill="none" stroke-linecap="round">
+          <circle class="s-track" cx="160" cy="160" r="142" stroke-width="14"/>
+          <circle class="s-a" cx="160" cy="160" r="142" id="rg-h" stroke-width="14"/>
+          <circle class="s-track" cx="160" cy="160" r="118" stroke-width="14"/>
+          <circle class="s-b" cx="160" cy="160" r="118" id="rg-m" stroke-width="14"/>
+          <circle class="s-track" cx="160" cy="160" r="94" stroke-width="14"/>
+          <circle class="s-c" cx="160" cy="160" r="94" id="rg-s" stroke-width="14"/>
+          <circle class="s-track" cx="160" cy="160" r="70" stroke-width="10"/>
+          <circle class="s-day" cx="160" cy="160" r="70" id="rg-d" stroke-width="10"/>
+        </g>
+        <text class="f-w"   id="rg-time" x="160" y="156" text-anchor="middle" font-size="40" font-weight="800">00:00</text>
+        <text class="f-c"   id="rg-sec"  x="160" y="184" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="3">00</text>
+        <!-- kept short: the innermost ring crosses anything wider than ~50px here -->
+        <text class="f-dim" id="rg-dm"   x="160" y="206" text-anchor="middle" font-size="12" letter-spacing="1"></text>
+      </svg>
+      <div class="datestrip">
+        <div class="chip" id="rg-daychip">—</div>
+        <div class="chip" id="rg-monthchip">—</div>
+      </div>
+    </div>
+
+    <!-- 6. BINARY — BCD dots -->
+    <div class="face" id="binary">
+      <div class="bincols" id="bincols"></div>
+      <div class="datestrip">
+        <div class="chip" id="bn-day">—</div>
+        <div class="chip" id="bn-date">—</div>
+        <div class="chip" id="bn-month">—</div>
+      </div>
+    </div>
+
+    <!-- 7. WORDS — word clock -->
+    <div class="face" id="words">
+      <div class="wordgrid" id="wordgrid"></div>
+      <div class="secdots" id="secdots"></div>
+      <div class="datestrip">
+        <div class="chip" id="wd-day">—</div>
+        <div class="chip" id="wd-date">—</div>
+        <div class="chip" id="wd-month">—</div>
+      </div>
+    </div>
+
+    <!-- 8. ORBIT — minimal analog orbits -->
+    <div class="face" id="orbit">
+      <svg class="clock" viewBox="0 0 320 320" aria-label="Orbit clock">
+        <circle class="s-hair" cx="160" cy="160" r="140" fill="none" stroke-width="1"/>
+        <circle class="s-hair" cx="160" cy="160" r="108" fill="none" stroke-width="1"/>
+        <circle class="s-hair" cx="160" cy="160" r="76"  fill="none" stroke-width="1"/>
+        <g fill="none" stroke-linecap="round" transform="rotate(-90 160 160)">
+          <circle class="s-a" cx="160" cy="160" r="140" id="ob-ha" stroke-width="3" opacity=".55"/>
+          <circle class="s-b" cx="160" cy="160" r="108" id="ob-ma" stroke-width="3" opacity=".55"/>
+          <circle class="s-c" cx="160" cy="160" r="76"  id="ob-sa" stroke-width="3" opacity=".55"/>
+        </g>
+        <g id="ob-hg"><circle class="f-a" cx="160" cy="20" r="13"/></g>
+        <g id="ob-mg"><circle class="f-b" cx="160" cy="52" r="10"/></g>
+        <g id="ob-sg"><circle class="f-c" cx="160" cy="84" r="7"/></g>
+        <text class="f-dim2" id="ob-day"  x="160" y="150" text-anchor="middle" font-size="13" letter-spacing="5"></text>
+        <text class="f-w"    id="ob-date" x="160" y="186" text-anchor="middle" font-size="42" font-weight="800"></text>
+        <!-- kept short: the innermost orbit track crosses wider text here -->
+        <text class="f-dim2" id="ob-mon"  x="160" y="207" text-anchor="middle" font-size="11" letter-spacing="2"></text>
+      </svg>
+      <div class="datestrip"><div class="chip" id="ob-time">—</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="dots" id="dots"></div>
+  <div class="hint">← / → or 1–8 to switch · F or ⤢ for full screen</div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------ *
+ * Octoclock — eight clock faces, one page, no dependencies.
+ * ------------------------------------------------------------------ */
+
+const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad = n => String(n).padStart(2, '0');
+const ordinal = n => {
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
+
+let use24 = false;      // 12-hour by default; the toggle label shows the live format
+
+/* hours shown by digital faces, respecting the 12/24 toggle */
+function displayHour(h) {
+  if (use24) return h;
+  const t = h % 12;
+  return t === 0 ? 12 : t;
+}
+
+/* ============================ 1. AURORA ============================ */
+const au = {
+  hm: document.getElementById('au-hm'),
+  s: document.getElementById('au-s'),
+  mer: document.getElementById('au-mer'),
+  day: document.getElementById('au-day'),
+  date: document.getElementById('au-date'),
+  month: document.getElementById('au-month'),
+};
+function renderAurora(d) {
+  au.hm.textContent = `${pad(displayHour(d.getHours()))}:${pad(d.getMinutes())}`;
+  au.s.textContent = ':' + pad(d.getSeconds());
+  au.mer.textContent = use24 ? '' : (d.getHours() < 12 ? 'AM' : 'PM');
+  au.day.textContent = DAYS[d.getDay()];
+  au.date.textContent = `${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
+  au.month.textContent = `Month ${d.getMonth() + 1} of 12`;
+}
+
+/* ========================= 2. SEVEN-SEGMENT ========================= */
+const SEG_MAP = {
+  0:'abcdef', 1:'bc', 2:'abdeg', 3:'abcdg', 4:'bcfg',
+  5:'acdfg', 6:'acdefg', 7:'abc', 8:'abcdefg', 9:'abcdfg'
+};
+function makeDigit(small) {
+  const el = document.createElement('div');
+  el.className = 'digit' + (small ? ' small' : '');
+  for (const name of ['a','b','c','d','e','f','g']) {
+    const s = document.createElement('div');
+    const horizontal = (name === 'a' || name === 'd' || name === 'g');
+    s.className = `seg ${horizontal ? 'h' : 'v'} ${name}`;
+    el.appendChild(s);
+  }
+  return el;
+}
+function setDigit(el, value) {
+  const on = SEG_MAP[value] || '';
+  for (const seg of el.children) {
+    const name = seg.classList[2];
+    seg.classList.toggle('on', on.includes(name));
+  }
+}
+function makeColon(blink) {
+  const c = document.createElement('div');
+  c.className = 'colon' + (blink ? ' blink' : '');
+  c.innerHTML = '<i></i><i></i>';
+  return c;
+}
+/* time row: HH:MM:SS  — date row: DD.MM.YYYY (scaled down) */
+const segTimeDigits = [], segDateDigits = [];
+(function buildSegment() {
+  const timeRow = document.getElementById('seg-time');
+  [0,1].forEach(() => segTimeDigits.push(timeRow.appendChild(makeDigit())));
+  timeRow.appendChild(makeColon(true));
+  [2,3].forEach(() => segTimeDigits.push(timeRow.appendChild(makeDigit())));
+  timeRow.appendChild(makeColon(true));
+  [4,5].forEach(() => segTimeDigits.push(timeRow.appendChild(makeDigit())));
+
+  const dateRow = document.getElementById('seg-date');
+  const groups = [2, 2, 4]; // day, month, year
+  groups.forEach((count, gi) => {
+    for (let i = 0; i < count; i++) segDateDigits.push(dateRow.appendChild(makeDigit(true)));
+    if (gi < groups.length - 1) {
+      const dot = makeColon(false);
+      dot.style.transform = 'scale(.55)';
+      dot.style.margin = '0 -8px';
+      dot.querySelector('i').style.visibility = 'hidden';
+      dateRow.appendChild(dot);
+    }
+  });
+})();
+function renderSegment(d) {
+  const t = pad(displayHour(d.getHours())) + pad(d.getMinutes()) + pad(d.getSeconds());
+  segTimeDigits.forEach((el, i) => setDigit(el, Number(t[i])));
+  const dt = pad(d.getDate()) + pad(d.getMonth() + 1) + String(d.getFullYear());
+  segDateDigits.forEach((el, i) => setDigit(el, Number(dt[i])));
+  document.getElementById('sg-day').textContent = DAYS[d.getDay()];
+  document.getElementById('sg-month').textContent =
+    MONTHS[d.getMonth()] + (use24 ? '' : ' · ' + (d.getHours() < 12 ? 'AM' : 'PM'));
+}
+
+/* ============================= 3. FLIP ============================= */
+/* Classic split-flap: static halves hold the new/old value while two
+   flipping halves animate over them. */
+function makeCard() {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="up"><span>00</span></div>
+    <div class="dn"><span>00</span></div>
+    <div class="fup"><span>00</span></div>
+    <div class="fdn"><span>00</span></div>`;
+  card._value = null;
+  return card;
+}
+function setCard(card, text) {
+  if (card._value === text) return;
+  const old = card._value;
+  card._value = text;
+  const [up, dn, fup, fdn] = card.children;
+  if (old === null) { // first paint, no animation
+    up.firstChild.textContent = dn.firstChild.textContent = text;
+    fup.firstChild.textContent = fdn.firstChild.textContent = text;
+    return;
+  }
+  up.firstChild.textContent = text;   // revealed as the top leaf falls away
+  dn.firstChild.textContent = old;    // covered by the bottom leaf
+  fup.firstChild.textContent = old;
+  fdn.firstChild.textContent = text;
+  card.classList.remove('go');
+  void card.offsetWidth;              // restart the CSS animations
+  card.classList.add('go');
+}
+/* time on the top row, date on the bottom; every group is one card per glyph */
+const FLIP_ROWS = [
+  [{ key: 'h', len: 2, label: 'hours' }, { sep: ':' },
+   { key: 'm', len: 2, label: 'minutes' }, { sep: ':' },
+   { key: 's', len: 2, label: 'seconds' }],
+  [{ key: 'D', len: 3, label: 'day' },
+   { key: 'N', len: 2, label: 'date' },
+   { key: 'M', len: 2, label: 'month' }],
+];
+const flipCards = {};
+(function buildFlip() {
+  const set = document.getElementById('flipset');
+  for (const row of FLIP_ROWS) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'fliprow';
+    for (const item of row) {
+      if (item.sep) {
+        const sep = document.createElement('div');
+        sep.className = 'flipsep';
+        sep.textContent = item.sep;
+        rowEl.appendChild(sep);
+        continue;
+      }
+      const group = document.createElement('div');
+      group.className = 'flipgroup';
+      const cards = document.createElement('div');
+      cards.className = 'flipcards';
+      flipCards[item.key] = [];
+      for (let i = 0; i < item.len; i++) {
+        const card = makeCard();
+        cards.appendChild(card);
+        flipCards[item.key].push(card);
+      }
+      group.appendChild(cards);
+      const cap = document.createElement('div');
+      cap.className = 'cardlabel';
+      cap.textContent = item.label;
+      group.appendChild(cap);
+      rowEl.appendChild(group);
+    }
+    set.appendChild(rowEl);
+  }
+})();
+/* setCard is a no-op when the glyph is unchanged, so only the characters that
+   actually differ flip — 41 -> 42 turns just the ones column */
+function setGroup(key, text) {
+  const cards = flipCards[key];
+  for (let i = 0; i < cards.length; i++) setCard(cards[i], text.charAt(i));
+}
+function renderFlip(d) {
+  setGroup('h', pad(displayHour(d.getHours())));
+  setGroup('m', pad(d.getMinutes()));
+  setGroup('s', pad(d.getSeconds()));
+  setGroup('D', DAYS[d.getDay()].slice(0, 3).toUpperCase());
+  setGroup('N', pad(d.getDate()));
+  setGroup('M', pad(d.getMonth() + 1));
+  document.getElementById('fl-day').textContent = DAYS[d.getDay()];
+  document.getElementById('fl-date').textContent = ordinal(d.getDate());
+  document.getElementById('fl-month').textContent = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* ============================ 4. CLASSIC ============================ */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+(function buildClassic() {
+  const ticks = document.getElementById('cl-ticks');
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', 160); line.setAttribute('y1', major ? 26 : 30);
+    line.setAttribute('x2', 160); line.setAttribute('y2', major ? 42 : 36);
+    line.setAttribute('stroke', major ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.28)');
+    line.setAttribute('stroke-width', major ? 3 : 1.5);
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('transform', `rotate(${i * 6} 160 160)`);
+    ticks.appendChild(line);
+  }
+  const nums = document.getElementById('cl-nums');
+  for (let n = 1; n <= 12; n++) {
+    if (n === 3) continue;                     // the date window takes this slot
+    const angle = (n / 12) * Math.PI * 2 - Math.PI / 2;
+    const r = 106;
+    const t = document.createElementNS(SVG_NS, 'text');
+    t.setAttribute('x', 160 + Math.cos(angle) * r);
+    t.setAttribute('y', 160 + Math.sin(angle) * r + 8);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', 22);
+    t.setAttribute('font-weight', 700);
+    t.setAttribute('fill', 'rgba(255,255,255,.9)');
+    t.textContent = n;
+    nums.appendChild(t);
+  }
+})();
+function renderClassic(d) {
+  const ms = d.getMilliseconds();
+  const s = d.getSeconds() + ms / 1000;
+  const m = d.getMinutes() + s / 60;
+  const h = (d.getHours() % 12) + m / 60;
+  document.getElementById('cl-s').setAttribute('transform', `rotate(${s * 6} 160 160)`);
+  document.getElementById('cl-m').setAttribute('transform', `rotate(${m * 6} 160 160)`);
+  document.getElementById('cl-h').setAttribute('transform', `rotate(${h * 30} 160 160)`);
+  document.getElementById('cl-dw').textContent = `${DAYS[d.getDay()].slice(0,3).toUpperCase()} ${d.getDate()}`;
+  document.getElementById('cl-month').textContent = MONTHS[d.getMonth()].toUpperCase();
+  document.getElementById('cl-full').textContent =
+    `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())} ${d.getFullYear()} — ` +
+    `${pad(displayHour(d.getHours()))}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${use24 ? '' : (d.getHours() < 12 ? ' AM' : ' PM')}`;
+}
+
+/* ============================= 5. RINGS ============================= */
+function setArc(el, fraction) {
+  const r = Number(el.getAttribute('r'));
+  const c = 2 * Math.PI * r;
+  el.setAttribute('stroke-dasharray', c);
+  el.setAttribute('stroke-dashoffset', c * (1 - Math.min(1, Math.max(0, fraction))));
+}
+function renderRings(d) {
+  const ms = d.getMilliseconds();
+  const sec = d.getSeconds() + ms / 1000;
+  const min = d.getMinutes() + sec / 60;
+  const hr  = d.getHours() + min / 60;
+  const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  setArc(document.getElementById('rg-h'), hr / 24);
+  setArc(document.getElementById('rg-m'), min / 60);
+  setArc(document.getElementById('rg-s'), sec / 60);
+  setArc(document.getElementById('rg-d'), (d.getDate() - 1 + hr / 24) / daysInMonth);
+  document.getElementById('rg-time').textContent =
+    `${pad(displayHour(d.getHours()))}:${pad(d.getMinutes())}`;
+  document.getElementById('rg-sec').textContent =
+    pad(d.getSeconds()) + (use24 ? '' : ' ' + (d.getHours() < 12 ? 'AM' : 'PM'));
+  document.getElementById('rg-dm').textContent =
+    `${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()} ${d.getDate()}`;
+  document.getElementById('rg-daychip').textContent =
+    `${DAYS[d.getDay()]} · day ${d.getDate()} of ${daysInMonth}`;
+  document.getElementById('rg-monthchip').textContent =
+    `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* ============================ 6. BINARY ============================ */
+/* one group per unit, each holding its two BCD columns and its own label */
+const BIN_GROUPS = [
+  { unit: 'h', label: 'hours',   cols: [2, 4] },
+  { unit: 'm', label: 'minutes', cols: [3, 4] },
+  { unit: 's', label: 'seconds', cols: [3, 4] },
+];
+const binCells = [];
+(function buildBinary() {
+  const wrap = document.getElementById('bincols');
+  for (const g of BIN_GROUPS) {
+    const group = document.createElement('div');
+    group.className = 'bingroup';
+    const cols = document.createElement('div');
+    cols.className = 'bingroupcols';
+    for (const bits of g.cols) {
+      const el = document.createElement('div');
+      el.className = 'bincol';
+      el.dataset.unit = g.unit;
+      const cells = [];
+      for (let b = bits - 1; b >= 0; b--) {        // MSB at the top
+        const dot = document.createElement('div');
+        dot.className = 'bit';
+        dot.title = `${2 ** b}`;
+        el.appendChild(dot);
+        cells.push({ dot, weight: 2 ** b });
+      }
+      const val = document.createElement('div');
+      val.className = 'val';
+      el.appendChild(val);
+      cols.appendChild(el);
+      binCells.push({ cells, val });
+    }
+    group.appendChild(cols);
+    const lab = document.createElement('div');
+    lab.className = 'binlabel';
+    lab.textContent = g.label;
+    group.appendChild(lab);
+    wrap.appendChild(group);
+  }
+})();
+function renderBinary(d) {
+  const digits = (pad(displayHour(d.getHours())) + pad(d.getMinutes()) + pad(d.getSeconds()))
+    .split('').map(Number);
+  binCells.forEach((col, i) => {
+    const n = digits[i];
+    col.val.textContent = n;
+    for (const { dot, weight } of col.cells) dot.classList.toggle('on', (n & weight) !== 0);
+  });
+  document.getElementById('bn-day').textContent = DAYS[d.getDay()];
+  document.getElementById('bn-date').textContent = `${ordinal(d.getDate())} · ${d.getFullYear()}`;
+  document.getElementById('bn-month').textContent = MONTHS[d.getMonth()];
+}
+
+/* ============================= 7. WORDS ============================= */
+const WORD_ROWS = [
+  ['IT', 'IS', 'ABOUT', 'TEN'],
+  ['HALF', 'QUARTER', 'TWENTY'],
+  ['FIVE', 'MINUTES', 'TO', 'PAST'],
+  ['ONE', 'TWO', 'THREE', 'FOUR'],
+  ['FIVE', 'SIX', 'SEVEN', 'EIGHT'],
+  ['NINE', 'TEN', 'ELEVEN', 'TWELVE'],
+  ["O'CLOCK", 'IN', 'THE', 'MORNING'],
+  ['AFTERNOON', 'EVENING', 'NIGHT'],
+];
+/* ids are row-column so duplicate words (FIVE, TEN) stay distinct */
+const wordEls = [];
+(function buildWords() {
+  const grid = document.getElementById('wordgrid');
+  WORD_ROWS.forEach((row, r) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'wordrow';
+    const cells = [];
+    row.forEach(w => {
+      const el = document.createElement('span');
+      el.className = 'word';
+      el.textContent = w;
+      rowEl.appendChild(el);
+      cells.push(el);
+    });
+    grid.appendChild(rowEl);
+    wordEls.push(cells);
+  });
+  const dots = document.getElementById('secdots');
+  for (let i = 0; i < 60; i++) {
+    const dot = document.createElement('i');
+    dot.className = 'secdot';
+    dots.appendChild(dot);
+  }
+})();
+const HOUR_POS = { // hour number -> [row, col] in the grid
+  1: [3,0], 2: [3,1], 3: [3,2], 4: [3,3],
+  5: [4,0], 6: [4,1], 7: [4,2], 8: [4,3],
+  9: [5,0], 10: [5,1], 11: [5,2], 12: [5,3],
+};
+function renderWords(d) {
+  for (const row of wordEls) for (const el of row) el.classList.remove('lit');
+  const lit = (r, c) => wordEls[r][c].classList.add('lit');
+
+  const mins = d.getMinutes();
+  const step = Math.round(mins / 5) % 12;        // nearest five minutes
+  const rolledOver = Math.round(mins / 5) === 12;
+  const inexact = mins % 5 !== 0;
+
+  lit(0,0); lit(0,1);                            // IT IS
+  if (inexact) lit(0,2);                         // ABOUT
+
+  switch (step) {
+    case 0: break;                               // exactly the hour
+    case 1: lit(2,0); lit(2,1); lit(2,3); break;             // FIVE MINUTES PAST
+    case 2: lit(0,3); lit(2,1); lit(2,3); break;             // TEN MINUTES PAST
+    case 3: lit(1,1); lit(2,3); break;                       // QUARTER PAST
+    case 4: lit(1,2); lit(2,1); lit(2,3); break;             // TWENTY MINUTES PAST
+    case 5: lit(1,2); lit(2,0); lit(2,3); break;             // TWENTY FIVE PAST
+    case 6: lit(1,0); lit(2,3); break;                       // HALF PAST
+    case 7: lit(1,2); lit(2,0); lit(2,2); break;             // TWENTY FIVE TO
+    case 8: lit(1,2); lit(2,1); lit(2,2); break;             // TWENTY MINUTES TO
+    case 9: lit(1,1); lit(2,2); break;                       // QUARTER TO
+    case 10: lit(0,3); lit(2,1); lit(2,2); break;            // TEN MINUTES TO
+    case 11: lit(2,0); lit(2,1); lit(2,2); break;            // FIVE MINUTES TO
+  }
+
+  // past the half hour we name the *next* hour
+  let h24 = d.getHours() + (step >= 7 || rolledOver ? 1 : 0);
+  const dayShift = Math.floor(h24 / 24);
+  h24 = ((h24 % 24) + 24) % 24;
+  let h12 = h24 % 12; if (h12 === 0) h12 = 12;
+  const [hr, hc] = HOUR_POS[h12];
+  lit(hr, hc);
+  if (step === 0) lit(6,0);                      // O'CLOCK
+
+  lit(6,1); lit(6,2);                            // IN THE
+  if (h24 < 12) lit(6,3);                        // MORNING
+  else if (h24 < 17) lit(7,0);                   // AFTERNOON
+  else if (h24 < 21) lit(7,1);                   // EVENING
+  else lit(7,2);                                 // NIGHT
+
+  const secs = d.getSeconds();
+  const dots = document.getElementById('secdots').children;
+  for (let i = 0; i < 60; i++) dots[i].classList.toggle('on', i <= secs);
+
+  const shown = new Date(d.getTime() + dayShift * 86400000);
+  document.getElementById('wd-day').textContent = DAYS[shown.getDay()];
+  document.getElementById('wd-date').textContent =
+    `${ordinal(shown.getDate())} · ${pad(displayHour(d.getHours()))}:${pad(mins)}:${pad(secs)}` +
+    (use24 ? '' : (d.getHours() < 12 ? ' AM' : ' PM'));
+  document.getElementById('wd-month').textContent = `${MONTHS[shown.getMonth()]} ${shown.getFullYear()}`;
+}
+
+/* ============================= 8. ORBIT ============================= */
+function renderOrbit(d) {
+  const ms = d.getMilliseconds();
+  const sec = d.getSeconds() + ms / 1000;
+  const min = d.getMinutes() + sec / 60;
+  const hr  = d.getHours() + min / 60;
+  document.getElementById('ob-hg').setAttribute('transform', `rotate(${(hr / 24) * 360} 160 160)`);
+  document.getElementById('ob-mg').setAttribute('transform', `rotate(${(min / 60) * 360} 160 160)`);
+  document.getElementById('ob-sg').setAttribute('transform', `rotate(${(sec / 60) * 360} 160 160)`);
+  setArc(document.getElementById('ob-ha'), hr / 24);
+  setArc(document.getElementById('ob-ma'), min / 60);
+  setArc(document.getElementById('ob-sa'), sec / 60);
+  document.getElementById('ob-day').textContent = DAYS[d.getDay()].toUpperCase();
+  document.getElementById('ob-date').textContent = d.getDate();
+  document.getElementById('ob-mon').textContent = MONTHS[d.getMonth()].toUpperCase();
+  document.getElementById('ob-time').textContent =
+    `${pad(displayHour(d.getHours()))}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` +
+    (use24 ? '' : (d.getHours() < 12 ? ' AM' : ' PM')) +
+    ` · ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* =========================== face registry =========================== */
+const FACES = [
+  { id: 'aurora',  name: 'Aurora',      render: renderAurora,  theme: ['#7c2bff', '#ff2e93', '#160b2e'], accents: ['#ff2e93','#14e0d0','#ffd166'] },
+  { id: 'segment', name: 'Neon Segment',render: renderSegment, theme: ['#00343f', '#0b6e6e', '#04141a'], accents: ['#ff5c7a','#14e0d0','#9dffb0'] },
+  { id: 'flip',    name: 'Split Flap',  render: renderFlip,    theme: ['#3a1c71', '#d76d77', '#1b1032'], accents: ['#ffaf7b','#7cd7ff','#ffd166'] },
+  { id: 'classic', name: 'Classic',     render: renderClassic, theme: ['#1f3b73', '#0f5c8c', '#08172e'], accents: ['#ff6b6b','#6ee7ff','#ffd166'] },
+  { id: 'rings',   name: 'Rings',       render: renderRings,   theme: ['#5b1e8a', '#1e5fa8', '#100b28'], accents: ['#ff4d9d','#38e8c8','#ffc94d'] },
+  { id: 'binary',  name: 'Binary',      render: renderBinary,  theme: ['#0e3b2e', '#1c6b4a', '#03150f'], accents: ['#ff3d7f','#3dffb0','#ffe066'] },
+  { id: 'words',   name: 'Word Clock',  render: renderWords,   theme: ['#8a1c4b', '#c2410c', '#22060f'], accents: ['#ff9f4d','#7cf7d8','#ffd166'] },
+  { id: 'orbit',   name: 'Orbit',       render: renderOrbit,   theme: ['#12224d', '#4b1d8f', '#060a1c'], accents: ['#8b5cff','#2dd4ff','#ff7ac6'] },
+];
+
+let index = 0;
+const faceName = document.getElementById('faceName');
+const dotsWrap = document.getElementById('dots');
+
+FACES.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.textContent = `${i + 1}. ${f.name}`;
+  b.addEventListener('click', () => show(i));
+  dotsWrap.appendChild(b);
+});
+
+function show(i) {
+  index = (i + FACES.length) % FACES.length;
+  const face = FACES[index];
+  FACES.forEach((f, k) => document.getElementById(f.id).classList.toggle('active', k === index));
+  [...dotsWrap.children].forEach((b, k) => b.setAttribute('aria-current', String(k === index)));
+  faceName.textContent = face.name;
+  const root = document.documentElement.style;
+  root.setProperty('--bg1', face.theme[0]);
+  root.setProperty('--bg2', face.theme[1]);
+  root.setProperty('--bg3', face.theme[2]);
+  root.setProperty('--a', face.accents[0]);
+  root.setProperty('--b', face.accents[1]);
+  root.setProperty('--c', face.accents[2]);
+  face.render(new Date());   // paint immediately so the switch is never blank
+}
+
+document.getElementById('prev').addEventListener('click', () => show(index - 1));
+document.getElementById('next').addEventListener('click', () => show(index + 1));
+
+const fmtBtn = document.getElementById('fmt');
+fmtBtn.addEventListener('click', () => {
+  use24 = !use24;
+  fmtBtn.textContent = use24 ? '24-hour' : '12-hour';   // label is the live format
+  FACES[index].render(new Date());
+});
+
+/* ===================== full screen ===================== */
+/* Uses the Fullscreen API on the card itself, so everything outside it is
+   simply not rendered. If the API is missing or the request is refused we fall
+   back to a fixed-position overlay, which looks the same inside the page. */
+const stage = document.getElementById('stage');
+const expandBtn = document.getElementById('expand');
+let overlayMode = false;                 // true when using the CSS fallback
+
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+function paintZoom(on) {
+  document.body.classList.toggle('zoomed', on);
+  expandBtn.title = on ? 'Exit full screen (Esc)' : 'Full screen';
+  expandBtn.setAttribute('aria-label', expandBtn.title);
+  FACES[index].render(new Date());       // repaint at the new scale immediately
+}
+
+function toggleZoom() {
+  if (fsElement() || overlayMode) {
+    if (fsElement()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    }
+    overlayMode = false;
+    paintZoom(false);
+    return;
+  }
+  const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+  if (!req) { overlayMode = true; paintZoom(true); return; }
+  Promise.resolve(req.call(stage)).catch(() => {
+    overlayMode = true; paintZoom(true);  // e.g. blocked by permissions policy
+  });
+}
+
+expandBtn.addEventListener('click', toggleZoom);
+/* the browser also exits on Esc / F11, so mirror the real state */
+const syncZoom = () => { if (!overlayMode) paintZoom(!!fsElement()); };
+document.addEventListener('fullscreenchange', syncZoom);
+document.addEventListener('webkitfullscreenchange', syncZoom);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') show(index + 1);
+  else if (e.key === 'ArrowLeft') show(index - 1);
+  else if (/^[1-8]$/.test(e.key)) show(Number(e.key) - 1);
+  else if (e.key === 'f' || e.key === 'F') toggleZoom();
+  else if (e.key === 'Escape' && overlayMode) toggleZoom();  // native Esc is automatic
+});
+
+/* timezone label */
+try {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local time';
+  const off = -new Date().getTimezoneOffset() / 60;
+  document.getElementById('tzLabel').textContent =
+    `${tz.replace(/_/g, ' ')} · UTC${off >= 0 ? '+' : ''}${off}`;
+} catch { document.getElementById('tzLabel').textContent = 'local time'; }
+
+/* one animation loop; only the visible face is rendered */
+function tick() {
+  FACES[index].render(new Date());
+  requestAnimationFrame(tick);
+}
+show(0);
+tick();
+</script>
+</body>
+</html>
