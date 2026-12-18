@@ -82,6 +82,7 @@
   }
   .cardwrap .card { position: absolute; inset: 0; overflow: auto; }
   .legend { grid-area: legend; }
+  .sheet-backdrop, .sheet-bar { display: none; }
   @media (max-width: 950px) {
     body { --page-w: 100%; }
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "legend" "card"; }
@@ -99,6 +100,74 @@
     }
     #locate .btn-label { display: none; }             /* icon only */
     #locate { padding: 7px 9px; }
+
+    /* Mobile bottom sheet */
+    main { grid-template-areas: "map" "legend"; }
+    body.sheet-open { overflow: hidden; }
+    .sheet-backdrop {
+      display: block;
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(3, 6, 14, .36);
+      opacity: 0; pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+    body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+
+    .cardwrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      min-height: 0; pointer-events: none;
+    }
+    .cardwrap .card {
+      position: relative; inset: auto;
+      max-height: 90svh;
+      overflow-x: hidden; overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 20px 20px 0 0;
+      border-bottom: none;
+      padding: 0 19px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, .6);
+      transform: translateY(100%);
+      visibility: hidden;
+      pointer-events: auto;
+      transition: transform 320ms cubic-bezier(.22, 1, .36, 1), height 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 320ms;
+    }
+    .cardwrap .card::before { display: none; }
+    .cardwrap .card.dragging { transition: none; }
+    body.sheet-open .cardwrap .card {
+      transform: translateY(0);
+      visibility: visible;
+      transition: transform 320ms cubic-bezier(.22, 1, .36, 1), height 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s;
+    }
+    .sheet-bar {
+      display: flex; align-items: center; justify-content: center;
+      position: sticky; top: 0; z-index: 3;
+      min-height: 44px; margin: 0 -19px 6px; padding: 10px 19px 8px;
+      background: #16223a;
+      touch-action: none; cursor: grab;
+      -webkit-user-select: none; user-select: none;
+    }
+    .sheet-bar::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--amber) 22%, var(--rose) 52%, var(--violet) 76%, var(--sky));
+    }
+    .sheet-bar:active { cursor: grabbing; }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, .32);
+    }
+    .sheet-close {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; padding: 0; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 18px; line-height: 1; color: var(--muted);
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--line);
+    }
+    .sheet-close:active { transform: translateY(-50%) scale(.94); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-backdrop, .cardwrap .card { transition: none !important; }
   }
   .mapwrap {
     position: relative; aspect-ratio: 2 / 1; width: 100%;
@@ -219,8 +288,13 @@
     <canvas id="map" role="img" aria-label="World map with current daylight and night shading"></canvas>
   </div>
 
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
   <div class="cardwrap">
   <section class="card" id="card">
+    <div class="sheet-bar" id="sheetBar">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="Close location details">&times;</button>
+    </div>
     <div class="place" id="place">—</div>
     <div class="region" id="region"></div>
     <div class="time"><span id="clock">--:--:--</span><span class="ampm" id="ampm"></span></div>
@@ -912,12 +986,138 @@ document.getElementById("locate").addEventListener("click", evt => {
 
 window.addEventListener("resize", resize);
 
+/* ---------- mobile bottom sheet ---------- */
+const sheetMQ = window.matchMedia("(max-width: 640px)");
+const mapWrap = document.querySelector(".mapwrap");
+const cardEl = document.getElementById("card");
+const sheetBackdrop = document.getElementById("sheetBackdrop");
+const sheetBar = document.getElementById("sheetBar");
+const sheetClose = document.getElementById("sheetClose");
+
+function sheetBounds() {
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const mapRect = mapWrap.getBoundingClientRect();
+  // Sheet top edge sits at or below the map's vertical midpoint (<= 50% of the map covered).
+  const halfMapH = Math.round(vh - (mapRect.top + mapRect.height * 0.5));
+  const maxH = Math.round(vh * 0.9);
+  const defaultH = Math.max(160, Math.min(halfMapH, maxH));
+  // iOS-style dismiss threshold: lowered past ~35% below the default height (i.e. < 65% remaining).
+  const dismissH = Math.round(defaultH * 0.65);
+  return { vh, defaultH, maxH, dismissH };
+}
+
+function syncSheetA11y() {
+  if (sheetMQ.matches) {
+    const open = document.body.classList.contains("sheet-open");
+    cardEl.setAttribute("role", "dialog");
+    cardEl.setAttribute("aria-modal", "true");
+    cardEl.setAttribute("aria-hidden", open ? "false" : "true");
+  } else {
+    cardEl.removeAttribute("role");
+    cardEl.removeAttribute("aria-modal");
+    cardEl.removeAttribute("aria-hidden");
+  }
+}
+
+function openSheet() {
+  if (!sheetMQ.matches) return;
+  const { defaultH } = sheetBounds();
+  cardEl.classList.remove("dragging");
+  cardEl.style.transform = "";
+  cardEl.style.height = `${defaultH}px`;
+  sheetBackdrop.style.opacity = "";
+  cardEl.scrollTop = 0;
+  document.body.classList.add("sheet-open");
+  syncSheetA11y();
+}
+
+function closeSheet() {
+  cardEl.classList.remove("dragging");
+  cardEl.style.transform = "";
+  sheetBackdrop.style.opacity = "";
+  document.body.classList.remove("sheet-open");
+  if (!sheetMQ.matches) cardEl.style.height = "";
+  syncSheetA11y();
+}
+
+sheetBackdrop.addEventListener("click", closeSheet);
+sheetClose.addEventListener("click", closeSheet);
+document.addEventListener("keydown", evt => {
+  if (evt.key === "Escape" && document.body.classList.contains("sheet-open")) closeSheet();
+});
+if (sheetMQ.addEventListener) {
+  sheetMQ.addEventListener("change", () => {
+    if (!sheetMQ.matches) closeSheet();
+    else syncSheetA11y();
+  });
+}
+window.addEventListener("resize", () => {
+  if (!sheetMQ.matches || !document.body.classList.contains("sheet-open")) return;
+  const { maxH } = sheetBounds();
+  if (cardEl.getBoundingClientRect().height > maxH) cardEl.style.height = `${maxH}px`;
+});
+
+let dragPointerId = null, dragStartY = 0, dragStartH = 0, dragLastY = 0, dragLastT = 0, dragVelocity = 0;
+sheetBar.addEventListener("pointerdown", evt => {
+  if (!sheetMQ.matches || !document.body.classList.contains("sheet-open")) return;
+  if (evt.target.closest(".sheet-close")) return;
+  if (evt.pointerType === "mouse" && evt.button !== 0) return;
+  dragPointerId = evt.pointerId;
+  dragStartY = dragLastY = evt.clientY;
+  dragStartH = cardEl.getBoundingClientRect().height;
+  dragLastT = performance.now();
+  dragVelocity = 0;
+  cardEl.classList.add("dragging");
+  sheetBar.setPointerCapture(evt.pointerId);
+});
+
+sheetBar.addEventListener("pointermove", evt => {
+  if (evt.pointerId !== dragPointerId) return;
+  const now = performance.now();
+  const dt = Math.max(1, now - dragLastT);
+  dragVelocity = (evt.clientY - dragLastY) / dt; // positive = moving down
+  dragLastY = evt.clientY;
+  dragLastT = now;
+
+  const { maxH, dismissH } = sheetBounds();
+  const nextH = Math.max(0, Math.min(maxH, dragStartH + (dragStartY - evt.clientY)));
+  cardEl.style.height = `${nextH}px`;
+  sheetBackdrop.style.opacity = nextH < dismissH
+    ? String(Math.max(0, nextH / Math.max(1, dismissH)))
+    : "";
+});
+
+function endSheetDrag(evt) {
+  if (evt.pointerId !== dragPointerId) return;
+  dragPointerId = null;
+  if (sheetBar.hasPointerCapture && sheetBar.hasPointerCapture(evt.pointerId)) {
+    sheetBar.releasePointerCapture(evt.pointerId);
+  }
+  const { defaultH, maxH, dismissH } = sheetBounds();
+  const finalH = Math.max(0, Math.min(maxH, dragStartH + (dragStartY - evt.clientY)));
+  const movedDown = evt.clientY - dragStartY;
+  const shouldDismiss = finalH < dismissH || (dragVelocity > 0.55 && movedDown > 24);
+
+  cardEl.classList.remove("dragging");
+  sheetBackdrop.style.opacity = "";
+  if (shouldDismiss) {
+    closeSheet();
+  } else {
+    cardEl.style.height = `${Math.max(dismissH, Math.min(maxH, finalH || defaultH))}px`;
+  }
+}
+sheetBar.addEventListener("pointerup", endSheetDrag);
+sheetBar.addEventListener("pointercancel", endSheetDrag);
+
+syncSheetA11y();
+
 /* ---------- the card ---------- */
 function select(city) {
   selected = city;
   citySelect.value = city.name;
   updateCard();
   render();
+  openSheet();
   const now = new Date();
   el("announce").textContent = `${city.name}: ${fmt(city.tz, { weekday: "long" }).format(now)}, `
     + `${hhmm(city.tz, now)}`;
