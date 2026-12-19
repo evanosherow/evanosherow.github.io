@@ -83,6 +83,7 @@
   .cardwrap .card { position: absolute; inset: 0; overflow: auto; }
   .legend { grid-area: legend; }
   .sheet-backdrop, .sheet-bar { display: none; }
+  .card-body { display: contents; }
   @media (max-width: 950px) {
     body { --page-w: 100%; }
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "legend" "card"; }
@@ -119,20 +120,18 @@
     }
     .cardwrap .card {
       position: relative; inset: auto;
+      display: flex; flex-direction: column;
       max-height: 90svh;
-      overflow-x: hidden; overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
       border-radius: 20px 20px 0 0;
       border-bottom: none;
-      padding: 0 19px calc(22px + env(safe-area-inset-bottom, 0px));
+      padding: 0;
       box-shadow: 0 -16px 48px rgba(0, 0, 0, .6);
       transform: translateY(100%);
       visibility: hidden;
       pointer-events: auto;
       transition: transform 320ms cubic-bezier(.22, 1, .36, 1), height 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 320ms;
     }
-    .cardwrap .card::before { display: none; }
     .cardwrap .card.dragging { transition: none; }
     body.sheet-open .cardwrap .card {
       transform: translateY(0);
@@ -141,17 +140,21 @@
     }
     .sheet-bar {
       display: flex; align-items: center; justify-content: center;
-      position: sticky; top: 0; z-index: 3;
-      min-height: 44px; margin: 0 -19px 6px; padding: 10px 19px 8px;
-      background: #16223a;
+      position: relative; flex: none; z-index: 3;
+      min-height: 44px; margin: 0; padding: 10px 19px 8px;
+      background: transparent;
       touch-action: none; cursor: grab;
       -webkit-user-select: none; user-select: none;
     }
-    .sheet-bar::before {
-      content: ""; position: absolute; inset: 0 0 auto; height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--amber) 22%, var(--rose) 52%, var(--violet) 76%, var(--sky));
-    }
     .sheet-bar:active { cursor: grabbing; }
+    .card-body {
+      display: flex; flex-direction: column;
+      flex: 1 1 auto; min-height: 0;
+      overflow-x: hidden; overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 19px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
     .sheet-handle {
       width: 40px; height: 4px; border-radius: 999px;
       background: rgba(255, 255, 255, .32);
@@ -295,6 +298,7 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <button class="sheet-close" id="sheetClose" type="button" aria-label="Close location details">&times;</button>
     </div>
+    <div class="card-body" id="cardBody">
     <div class="place" id="place">—</div>
     <div class="region" id="region"></div>
     <div class="time"><span id="clock">--:--:--</span><span class="ampm" id="ampm"></span></div>
@@ -332,6 +336,7 @@
         <dt>Day length</dt><dd id="daylen">—</dd>
         <dt>Sun altitude</dt><dd id="alt">—</dd>
       </dl>
+    </div>
     </div>
   </section>
   </div>
@@ -990,6 +995,7 @@ window.addEventListener("resize", resize);
 const sheetMQ = window.matchMedia("(max-width: 640px)");
 const mapWrap = document.querySelector(".mapwrap");
 const cardEl = document.getElementById("card");
+const cardBody = document.getElementById("cardBody");
 const sheetBackdrop = document.getElementById("sheetBackdrop");
 const sheetBar = document.getElementById("sheetBar");
 const sheetClose = document.getElementById("sheetClose");
@@ -1026,7 +1032,7 @@ function openSheet() {
   cardEl.style.transform = "";
   cardEl.style.height = `${defaultH}px`;
   sheetBackdrop.style.opacity = "";
-  cardEl.scrollTop = 0;
+  cardBody.scrollTop = 0;
   document.body.classList.add("sheet-open");
   syncSheetA11y();
 }
