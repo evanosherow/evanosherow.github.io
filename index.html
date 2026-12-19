@@ -71,9 +71,73 @@
     max-width: var(--page-w); margin: 0 auto;
     display: grid; gap: clamp(14px, 1.4vw, 24px);
     grid-template-columns: minmax(0, 1fr) clamp(300px, 23vw, 460px);
-    grid-template-areas: "map card" "legend legend";
+    grid-template-areas: "map card" "scrubber card" "legend legend";
   }
   .mapwrap { grid-area: map; align-self: start; }
+  .scrubber {
+    grid-area: scrubber;
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, #101829, #0a1020);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px 9px 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .32);
+  }
+  .scrub-track { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .scrub-track input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 22px; margin: 0;
+    background: transparent; cursor: pointer;
+    touch-action: pan-y;
+  }
+  .scrub-track input[type="range"]:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
+  .scrub-track input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(123, 176, 247, .35) 0%, rgba(176, 140, 255, .5) 22%, rgba(255, 212, 121, .75) 50%, rgba(255, 125, 157, .55) 78%, rgba(123, 176, 247, .35) 100%);
+    border: 1px solid rgba(255, 255, 255, .1);
+  }
+  .scrub-track input[type="range"]::-moz-range-track {
+    height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(123, 176, 247, .35) 0%, rgba(176, 140, 255, .5) 22%, rgba(255, 212, 121, .75) 50%, rgba(255, 125, 157, .55) 78%, rgba(123, 176, 247, .35) 100%);
+    border: 1px solid rgba(255, 255, 255, .1);
+  }
+  .scrub-track input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; margin-top: -7px;
+    border-radius: 50%;
+    background: #eaf0fb;
+    border: 2px solid #0b1223;
+    box-shadow: 0 0 0 2px rgba(255, 212, 121, .45), 0 3px 10px rgba(0, 0, 0, .5);
+    transition: transform 120ms ease, background 150ms ease;
+  }
+  .scrub-track input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #eaf0fb;
+    border: 2px solid #0b1223;
+    box-shadow: 0 0 0 2px rgba(255, 212, 121, .45), 0 3px 10px rgba(0, 0, 0, .5);
+    transition: transform 120ms ease, background 150ms ease;
+  }
+  .scrub-track input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.14); }
+  .scrub-track input[type="range"]:active::-moz-range-thumb { transform: scale(1.14); }
+  .scrubber.is-custom .scrub-track input[type="range"]::-webkit-slider-thumb { background: var(--gold); }
+  .scrubber.is-custom .scrub-track input[type="range"]::-moz-range-thumb { background: var(--gold); }
+  .scrub-ticks {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 10px;
+    color: #7d92b1; letter-spacing: .02em;
+    pointer-events: none; user-select: none; -webkit-user-select: none;
+  }
+  .scrub-time {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-size: 12px; color: var(--muted);
+    white-space: nowrap; min-width: 62px; text-align: right;
+  }
+  .scrubber.is-custom .scrub-time { color: var(--gold); }
+  #scrubReset {
+    flex: none;
+    padding: 6px 11px; font-size: 12.5px;
+  }
+  #scrubReset:disabled { opacity: .4; cursor: default; }
   /* The card is taken out of flow inside its wrapper so the row is sized by the
      map alone — that makes the card exactly as tall as the map beside it. */
   .cardwrap {
@@ -86,7 +150,7 @@
   .card-body { display: contents; }
   @media (max-width: 950px) {
     body { --page-w: 100%; }
-    main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "legend" "card"; }
+    main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "scrubber" "legend" "card"; }
     .cardwrap { min-height: 0; }
     .cardwrap .card { position: relative; inset: auto; overflow: hidden; overflow: clip; }
   }
@@ -101,9 +165,11 @@
     }
     #locate .btn-label { display: none; }             /* icon only */
     #locate { padding: 7px 9px; }
+    .scrubber { gap: 9px; padding: 9px 10px 8px 12px; }
+    .scrub-time { display: none; }
 
     /* Mobile bottom sheet */
-    main { grid-template-areas: "map" "legend"; }
+    main { grid-template-areas: "map" "scrubber" "legend"; }
     body.sheet-open { overflow: hidden; }
     .sheet-backdrop {
       display: block;
@@ -321,6 +387,17 @@
 <main>
   <div class="mapwrap">
     <canvas id="map" role="img" aria-label="World map with current daylight and night shading"></canvas>
+  </div>
+
+  <div class="scrubber" id="scrubber">
+    <div class="scrub-track">
+      <input type="range" id="timeScrub" min="0" max="1440" step="1" value="720" aria-label="Scrub time of day">
+      <div class="scrub-ticks" id="scrubTicks" aria-hidden="true">
+        <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span>
+      </div>
+    </div>
+    <span class="scrub-time" id="scrubTime" aria-live="off">—</span>
+    <button id="scrubReset" type="button" title="Reset to current live time" disabled>Reset</button>
   </div>
 
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -887,7 +964,7 @@ function render() {
 
   // cities, coloured by where they are in their own day
   const rDot = Math.max(2.2, W / 480);
-  const nowMs = Date.now();
+  const nowMs = currentMs();
   for (const c of allCities()) {
     const x = projX(c.lon), y = projY(c.lat);
     // Terrain and city lights are busy enough to swallow a 3px dot, so each one
@@ -928,7 +1005,7 @@ function drawRings(city) {
 function drawLabel(city) {
   const x = projX(city.lon), y = projY(city.lat);
   const rDot = Math.max(2.2, W / 480);
-  const text = `${city.name} · ${hhmm(city.tz, new Date())}`;
+  const text = `${city.name} · ${hhmm(city.tz, currentDate())}`;
   const fs = Math.max(11, Math.min(17, W / 78));
   ctx.font = `500 ${fs}px ui-sans-serif, -apple-system, sans-serif`;
   const padX = 6, padY = 4;
@@ -996,6 +1073,7 @@ citySelect.addEventListener("change", () => {
 document.getElementById("fmt").addEventListener("click", evt => {
   hour12 = !hour12;
   evt.currentTarget.textContent = hour12 ? "12h" : "24h";
+  syncScrubber();
   updateCard();
   render();
 });
@@ -1229,14 +1307,101 @@ function updateCityPhoto(city) {
     });
 }
 
+/* ---------- time scrubber ---------- */
+let scrubMs = null;               // null = live running time; number = user-selected timestamp (ms)
+let scrubBaseMidnight = null;     // local midnight (ms) of the active day while dragging
+let scrubRaf = 0;
+
+const currentMs = () => (scrubMs === null ? Date.now() : scrubMs);
+const currentDate = () => new Date(currentMs());
+
+const scrubberEl = document.getElementById("scrubber");
+const timeScrub = document.getElementById("timeScrub");
+const scrubTimeEl = document.getElementById("scrubTime");
+const scrubTicksEl = document.getElementById("scrubTicks");
+const scrubResetBtn = document.getElementById("scrubReset");
+
+function minutesInZone(tz, ms) {
+  const parts = fmt(tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
+  const h = Number((parts.find(p => p.type === "hour") || {}).value || 0) % 24;
+  const m = Number((parts.find(p => p.type === "minute") || {}).value || 0);
+  return h * 60 + m;
+}
+
+function syncScrubber() {
+  const tz = selected ? selected.tz : localTz;
+  const ms = currentMs();
+  const isCustom = scrubMs !== null;
+  scrubberEl.classList.toggle("is-custom", isCustom);
+  scrubResetBtn.disabled = !isCustom;
+
+  const mins = minutesInZone(tz, ms);
+  if (document.activeElement !== timeScrub || !scrubBaseMidnight) {
+    timeScrub.value = String(mins);
+  }
+  setText(scrubTimeEl, hhmm(tz, new Date(ms)));
+
+  const labels = hour12
+    ? ["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"]
+    : ["00:00", "06:00", "12:00", "18:00", "24:00"];
+  const spans = scrubTicksEl.children;
+  for (let i = 0; i < spans.length; i++) setText(spans[i], labels[i]);
+}
+
+function renderScrubbed() {
+  scrubRaf = 0;
+  sun = sunPosition(currentMs());
+  drawShade(sun);
+  lastShade = Date.now();
+  updateCard();
+  render();
+  syncScrubber();
+}
+
+function scheduleScrubRender() {
+  if (!scrubRaf) scrubRaf = requestAnimationFrame(renderScrubbed);
+}
+
+timeScrub.addEventListener("pointerdown", () => {
+  const tz = selected ? selected.tz : localTz;
+  scrubBaseMidnight = localMidnight(tz, currentMs());
+});
+timeScrub.addEventListener("input", () => {
+  const tz = selected ? selected.tz : localTz;
+  if (scrubBaseMidnight === null) scrubBaseMidnight = localMidnight(tz, currentMs());
+  const mins = Number(timeScrub.value);
+  scrubMs = scrubBaseMidnight + mins * 60000;
+  scheduleScrubRender();
+});
+timeScrub.addEventListener("change", () => {
+  scrubBaseMidnight = null;
+  syncScrubber();
+});
+timeScrub.addEventListener("pointerup", () => { scrubBaseMidnight = null; });
+timeScrub.addEventListener("pointercancel", () => { scrubBaseMidnight = null; });
+
+scrubResetBtn.addEventListener("click", () => {
+  scrubMs = null;
+  scrubBaseMidnight = null;
+  if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
+  sun = sunPosition(Date.now());
+  drawShade(sun);
+  lastShade = Date.now();
+  updateCard();
+  render();
+  syncScrubber();
+});
+
 /* ---------- the card ---------- */
 function select(city) {
   selected = city;
+  scrubBaseMidnight = null;
   citySelect.value = city.name;
   updateCard();
+  syncScrubber();
   render();
   openSheet();
-  const now = new Date();
+  const now = currentDate();
   el("announce").textContent = `${city.name}: ${fmt(city.tz, { weekday: "long" }).format(now)}, `
     + `${hhmm(city.tz, now)}`;
 }
@@ -1329,7 +1494,7 @@ function drawArc(city, now) {
 
 function updateCard() {
   if (!selected) return;
-  const now = new Date(), ms = now.getTime();
+  const now = currentDate(), ms = now.getTime();
   const { tz, lat, lon } = selected;
   const { clock, ampm } = timeParts(tz, now);
 
@@ -1398,6 +1563,7 @@ function defaultCity() {
 
 let lastShade = 0, debugLog = null;
 function tick() {
+  if (scrubMs !== null) return;           // hold on the user-scrubbed time until Reset
   const now = Date.now();
   let mapDirty = false;
   if (now - lastShade > 15000) {          // the terminator moves 0.25°/minute
@@ -1407,6 +1573,7 @@ function tick() {
     mapDirty = true;
   }
   updateCard();
+  syncScrubber();
   if (mapDirty) render();                 // nothing on the map changes in between
   if (debugLog) debugLog("tick" + (mapDirty ? " +map" : ""));
 }
@@ -1438,6 +1605,7 @@ drawShade(sun);
 lastShade = Date.now();
 resize();
 updateCard();
+syncScrubber();
 setInterval(tick, 1000);
 </script>
 </body>
