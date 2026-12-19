@@ -217,6 +217,7 @@
     font-family: var(--font-mono); font-variant-numeric: tabular-nums;
     font-size: 13px; white-space: nowrap;
   }
+  .scrubber-dock { display: none; }
   @media (max-width: 950px) {
     body { --page-w: 100%; }
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "scrubber" "legend" "card"; }
@@ -224,12 +225,63 @@
     .cardwrap .card { position: relative; inset: auto; overflow: hidden; overflow: clip; }
     .cardwrap .table-panel { position: relative; inset: auto; }
     .table-scroll { overflow: visible; }
-    body.view-table .scrubber {
-      position: sticky;
-      top: env(safe-area-inset-top, 0px);
-      z-index: 20;
-      box-shadow: 0 -12px 0 0 var(--bg), 0 12px 26px rgba(0, 0, 0, .55);
+    body.view-table .cardwrap {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
+    .scrubber-dock {
+      display: block;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 40;
+      padding: 10px clamp(12px, 3vw, 32px) calc(10px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(16, 24, 41, .97), rgba(10, 16, 32, .99));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, .55);
+      transform: translate3d(0, calc(100% + 16px), 0);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 280ms cubic-bezier(.4, 0, 1, 1), opacity 220ms ease, visibility 0s linear 280ms;
+    }
+    body.view-table.dock-open .scrubber-dock {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease, visibility 0s;
+    }
+    .scrubber-dock-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      max-width: 100%;
+    }
+    .scrubber-dock .scrub-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 8px;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .scrubber-dock .scrub-city { color: var(--text); font-weight: 600; }
+    .scrubber-dock .scrub-head-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .scrubber-dock.is-custom .scrub-head-time { color: var(--gold); }
+    .scrubber-dock.is-custom .scrub-track input[type="range"]::-webkit-slider-thumb { background: var(--gold); }
+    .scrubber-dock.is-custom .scrub-track input[type="range"]::-moz-range-thumb { background: var(--gold); }
+    .scrubber-dock .scrub-controls { gap: 9px; }
+    #scrubResetDock { flex: none; padding: 6px 11px; font-size: 12.5px; }
+    #scrubResetDock:disabled { opacity: .4; cursor: default; }
   }
   @media (max-width: 640px) {
     header .spacer { display: none; }
@@ -344,7 +396,7 @@
     body.view-table .ct-time { padding-right: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sheet-backdrop, .cardwrap .card { transition: none !important; }
+    .sheet-backdrop, .cardwrap .card, .scrubber-dock { transition: none !important; }
   }
   .mapwrap {
     position: relative; aspect-ratio: 2 / 1; width: 100%;
@@ -586,6 +638,24 @@
     <span id="credit">Imagery: NASA Blue Marble &amp; Earth at Night</span>
   </div>
 </main>
+
+<div class="scrubber-dock" id="scrubberDock" aria-hidden="true">
+  <div class="scrubber-dock-inner">
+    <div class="scrub-head" aria-live="off">
+      <span class="scrub-city" id="scrubCityDock">—</span>
+      <span class="scrub-head-time" id="scrubHeadTimeDock">—</span>
+    </div>
+    <div class="scrub-controls">
+      <div class="scrub-track">
+        <input type="range" id="timeScrubDock" min="0" max="1440" step="1" value="720" aria-label="Scrub time of day">
+        <div class="scrub-ticks" id="scrubTicksDock" aria-hidden="true">
+          <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span>
+        </div>
+      </div>
+      <button id="scrubResetDock" type="button" title="Reset to current live time" disabled>Reset</button>
+    </div>
+  </div>
+</div>
 
 <p class="sr-only" id="announce" aria-live="polite"></p>
 
@@ -1267,13 +1337,18 @@ viewToggleBtn.addEventListener("click", () => {
   closeSheet();
   if (isTable) {
     updateTable();
-    if (!sheetMQ.matches) {
+    if (!stackedMQ.matches) {
       const active = tableRows.find(r => r.city === selected);
       if (active) {
         const top = active.tr.offsetTop - tableScrollEl.clientHeight / 2 + active.tr.offsetHeight / 2;
         tableScrollEl.scrollTop = Math.max(0, top);
       }
     }
+  }
+  if (isTable) {
+    requestAnimationFrame(updateDockFromRect);
+  } else {
+    updateDockFromRect();
   }
 });
 
@@ -1515,12 +1590,49 @@ const currentMs = () => (scrubMs === null ? Date.now() : scrubMs);
 const currentDate = () => new Date(currentMs());
 
 const scrubberEl = document.getElementById("scrubber");
+const scrubberDockEl = document.getElementById("scrubberDock");
 const timeScrub = document.getElementById("timeScrub");
+const timeScrubDock = document.getElementById("timeScrubDock");
 const scrubTimeEl = document.getElementById("scrubTime");
 const scrubCityEl = document.getElementById("scrubCity");
 const scrubHeadTimeEl = document.getElementById("scrubHeadTime");
+const scrubCityDockEl = document.getElementById("scrubCityDock");
+const scrubHeadTimeDockEl = document.getElementById("scrubHeadTimeDock");
 const scrubTicksEl = document.getElementById("scrubTicks");
+const scrubTicksDockEl = document.getElementById("scrubTicksDock");
 const scrubResetBtn = document.getElementById("scrubReset");
+const scrubResetDockBtn = document.getElementById("scrubResetDock");
+const scrubInputs = [timeScrub, timeScrubDock];
+const stackedMQ = window.matchMedia("(max-width: 950px)");
+let inlineScrubberAbove = false;
+
+function syncDock() {
+  const show = viewMode === "table" && stackedMQ.matches && inlineScrubberAbove;
+  document.body.classList.toggle("dock-open", show);
+  scrubberDockEl.setAttribute("aria-hidden", show ? "false" : "true");
+}
+
+function updateDockFromRect() {
+  if (scrubBaseMidnight !== null) return;
+  const rect = scrubberEl.getBoundingClientRect();
+  inlineScrubberAbove = rect.bottom <= 0;
+  syncDock();
+}
+
+if ("IntersectionObserver" in window) {
+  const dockObserver = new IntersectionObserver(entries => {
+    const entry = entries[0];
+    if (!entry || scrubBaseMidnight !== null) return;
+    inlineScrubberAbove = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+    syncDock();
+  }, { threshold: 0 });
+  dockObserver.observe(scrubberEl);
+} else {
+  window.addEventListener("scroll", updateDockFromRect, { passive: true });
+}
+if (stackedMQ.addEventListener) {
+  stackedMQ.addEventListener("change", updateDockFromRect);
+}
 
 function minutesInZone(tz, ms) {
   const parts = fmt(tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
@@ -1534,22 +1646,31 @@ function syncScrubber() {
   const ms = currentMs();
   const isCustom = scrubMs !== null;
   scrubberEl.classList.toggle("is-custom", isCustom);
+  scrubberDockEl.classList.toggle("is-custom", isCustom);
   scrubResetBtn.disabled = !isCustom;
+  scrubResetDockBtn.disabled = !isCustom;
 
-  const mins = minutesInZone(tz, ms);
-  if (document.activeElement !== timeScrub || !scrubBaseMidnight) {
-    timeScrub.value = String(mins);
+  const mins = String(minutesInZone(tz, ms));
+  for (const input of scrubInputs) {
+    if (document.activeElement !== input || !scrubBaseMidnight) {
+      input.value = mins;
+    }
   }
   const timeStr = hhmm(tz, new Date(ms));
+  const cityStr = selected ? selected.name : "—";
   setText(scrubTimeEl, timeStr);
-  setText(scrubCityEl, selected ? selected.name : "—");
+  setText(scrubCityEl, cityStr);
   setText(scrubHeadTimeEl, timeStr);
+  setText(scrubCityDockEl, cityStr);
+  setText(scrubHeadTimeDockEl, timeStr);
 
   const labels = hour12
     ? ["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"]
     : ["00:00", "06:00", "12:00", "18:00", "24:00"];
-  const spans = scrubTicksEl.children;
-  for (let i = 0; i < spans.length; i++) setText(spans[i], labels[i]);
+  for (const ticks of [scrubTicksEl, scrubTicksDockEl]) {
+    const spans = ticks.children;
+    for (let i = 0; i < spans.length; i++) setText(spans[i], labels[i]);
+  }
 }
 
 function renderScrubbed() {
@@ -1566,25 +1687,33 @@ function scheduleScrubRender() {
   if (!scrubRaf) scrubRaf = requestAnimationFrame(renderScrubbed);
 }
 
-timeScrub.addEventListener("pointerdown", () => {
-  const tz = selected ? selected.tz : localTz;
-  scrubBaseMidnight = localMidnight(tz, currentMs());
-});
-timeScrub.addEventListener("input", () => {
-  const tz = selected ? selected.tz : localTz;
-  if (scrubBaseMidnight === null) scrubBaseMidnight = localMidnight(tz, currentMs());
-  const mins = Number(timeScrub.value);
-  scrubMs = scrubBaseMidnight + mins * 60000;
-  scheduleScrubRender();
-});
-timeScrub.addEventListener("change", () => {
-  scrubBaseMidnight = null;
-  syncScrubber();
-});
-timeScrub.addEventListener("pointerup", () => { scrubBaseMidnight = null; });
-timeScrub.addEventListener("pointercancel", () => { scrubBaseMidnight = null; });
+function bindScrubInput(input) {
+  input.addEventListener("pointerdown", () => {
+    const tz = selected ? selected.tz : localTz;
+    scrubBaseMidnight = localMidnight(tz, currentMs());
+  });
+  input.addEventListener("input", () => {
+    const tz = selected ? selected.tz : localTz;
+    if (scrubBaseMidnight === null) scrubBaseMidnight = localMidnight(tz, currentMs());
+    const mins = Number(input.value);
+    scrubMs = scrubBaseMidnight + mins * 60000;
+    for (const other of scrubInputs) {
+      if (other !== input) other.value = String(mins);
+    }
+    scheduleScrubRender();
+  });
+  input.addEventListener("change", () => {
+    scrubBaseMidnight = null;
+    syncScrubber();
+    updateDockFromRect();
+  });
+  input.addEventListener("pointerup", () => { scrubBaseMidnight = null; updateDockFromRect(); });
+  input.addEventListener("pointercancel", () => { scrubBaseMidnight = null; updateDockFromRect(); });
+}
+bindScrubInput(timeScrub);
+bindScrubInput(timeScrubDock);
 
-scrubResetBtn.addEventListener("click", () => {
+function handleScrubReset() {
   scrubMs = null;
   scrubBaseMidnight = null;
   if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
@@ -1594,7 +1723,9 @@ scrubResetBtn.addEventListener("click", () => {
   updateCard();
   render();
   syncScrubber();
-});
+}
+scrubResetBtn.addEventListener("click", handleScrubReset);
+scrubResetDockBtn.addEventListener("click", handleScrubReset);
 
 /* ---------- the card ---------- */
 function select(city) {
