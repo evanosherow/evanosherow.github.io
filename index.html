@@ -149,6 +149,7 @@
     .sheet-bar:active { cursor: grabbing; }
     .card-body {
       display: flex; flex-direction: column;
+      position: relative; z-index: 1;
       flex: 1 1 auto; min-height: 0;
       overflow-x: hidden; overflow-y: auto;
       overscroll-behavior: contain;
@@ -196,13 +197,44 @@
     position: relative;
     overflow: hidden; overflow: clip;   /* clip = same clipping, no scrollport */
     display: flex; flex-direction: column;
+    isolation: isolate;
     background: linear-gradient(168deg, #17233c, #0b1223 62%);
     border: 1px solid var(--line); border-radius: 16px; padding: 20px 19px 16px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
   }
   .card::before {
-    content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+    content: ""; position: absolute; inset: 0 0 auto; height: 3px; z-index: 4;
     background: linear-gradient(90deg, var(--gold), var(--amber) 22%, var(--rose) 52%, var(--violet) 76%, var(--sky));
+  }
+  .card-photo {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: clamp(230px, 46%, 320px);
+    z-index: 0; pointer-events: none; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.22) 78%, transparent 100%);
+            mask-image: linear-gradient(180deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.22) 78%, transparent 100%);
+  }
+  .card-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 42%;
+    opacity: 0;
+    transition: opacity 520ms ease;
+    filter: saturate(.9) contrast(1.04);
+  }
+  .card-photo.loaded img { opacity: .68; }
+  .card-photo::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(14, 21, 38, .32) 0%, rgba(15, 23, 42, .50) 56%, rgba(11, 18, 35, .94) 100%),
+      linear-gradient(90deg, rgba(11, 18, 35, .44) 0%, rgba(11, 18, 35, .12) 58%, transparent 100%);
+  }
+  .card .place, .card .region, .card .time, .card .date, .card .zone, .card .badge, .card .sun {
+    position: relative; z-index: 1;
+  }
+  .card .place, .card .region, .card .time, .card .date {
+    text-shadow: 0 2px 14px rgba(5, 9, 18, .68);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-photo img { transition: none; }
   }
   .card .place {
     font-family: var(--font-display); font-weight: 600; line-height: 1.12;
@@ -294,6 +326,7 @@
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
   <div class="cardwrap">
   <section class="card" id="card">
+    <div class="card-photo" id="cardPhoto" aria-hidden="true"><img id="cardPhotoImg" alt="" referrerpolicy="no-referrer"></div>
     <div class="sheet-bar" id="sheetBar">
       <div class="sheet-handle" aria-hidden="true"></div>
       <button class="sheet-close" id="sheetClose" type="button" aria-label="Close location details">&times;</button>
@@ -1117,6 +1150,85 @@ sheetBar.addEventListener("pointercancel", endSheetDrag);
 
 syncSheetA11y();
 
+/* ---------- city background photo ---------- */
+const cardPhoto = document.getElementById("cardPhoto");
+const cardPhotoImg = document.getElementById("cardPhotoImg");
+const WIKI_TITLES = {
+  "Portland": "Portland, Oregon",
+  "New York": "New York City",
+};
+const PHOTO_CACHE_KEY = "worldclock.cityPhotos.v2";
+const photoCache = (() => {
+  try { return JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || "{}"); }
+  catch { return {}; }
+})();
+let shownPhotoCity = null;
+let photoReqId = 0;
+
+function savePhotoCache() {
+  try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache)); }
+  catch { /* ignore storage quota or privacy mode errors */ }
+}
+
+function showPhotoUrl(url, reqId, cityName, fallbackUrl) {
+  if (!url) { cardPhoto.classList.remove("loaded"); return; }
+  const pre = new Image();
+  pre.decoding = "async";
+  pre.referrerPolicy = "no-referrer";
+  pre.onload = () => {
+    if (reqId !== photoReqId) return;
+    cardPhotoImg.src = url;
+    cardPhoto.classList.add("loaded");
+    if (cityName && photoCache[cityName] !== url) {
+      photoCache[cityName] = url;
+      savePhotoCache();
+    }
+  };
+  pre.onerror = () => {
+    if (reqId !== photoReqId) return;
+    if (fallbackUrl && fallbackUrl !== url) {
+      showPhotoUrl(fallbackUrl, reqId, cityName, null);
+      return;
+    }
+    if (cityName && cityName in photoCache) {
+      delete photoCache[cityName];
+      savePhotoCache();
+    }
+    cardPhoto.classList.remove("loaded");
+  };
+  pre.src = url;
+}
+
+function updateCityPhoto(city) {
+  if (!city || city.name === shownPhotoCity) return;
+  shownPhotoCity = city.name;
+  const reqId = ++photoReqId;
+  cardPhoto.classList.remove("loaded");
+
+  if (city.name === "My location") return;
+
+  if (city.name in photoCache) {
+    showPhotoUrl(photoCache[city.name], reqId, city.name, null);
+    return;
+  }
+
+  const title = WIKI_TITLES[city.name] || city.name;
+  fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (reqId !== photoReqId) return;
+      const thumbUrl = data && data.thumbnail && data.thumbnail.source;
+      const origUrl = data && data.originalimage && data.originalimage.source;
+      // Wikimedia only serves standard thumbnail steps (e.g. 500px, 960px, 1280px).
+      const preferredUrl = thumbUrl ? thumbUrl.replace(/\/\d+px-/, "/960px-") : origUrl;
+      if (!preferredUrl) { cardPhoto.classList.remove("loaded"); return; }
+      showPhotoUrl(preferredUrl, reqId, city.name, thumbUrl || origUrl);
+    })
+    .catch(() => {
+      if (reqId === photoReqId) cardPhoto.classList.remove("loaded");
+    });
+}
+
 /* ---------- the card ---------- */
 function select(city) {
   selected = city;
@@ -1223,6 +1335,7 @@ function updateCard() {
 
   setText(el("place"), selected.name);
   setText(el("region"), selected.country);
+  updateCityPhoto(selected);
   setText(el("clock"), clock);
   setText(el("ampm"), ampm);
   setText(el("date"), fmt(tz, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now));
