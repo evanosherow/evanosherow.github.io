@@ -150,23 +150,101 @@
   .legend { grid-area: legend; }
   .sheet-backdrop, .sheet-bar { display: none; }
   .card-body { display: contents; }
+  #viewToggle { padding: 7px 9px; justify-content: center; flex: none; align-self: stretch; }
+  #viewToggle[aria-pressed="true"] {
+    border-color: rgba(255, 212, 121, .55);
+    color: var(--gold);
+    background: linear-gradient(180deg, rgba(255, 212, 121, .16), rgba(255, 180, 84, .06));
+  }
+  .table-panel {
+    display: none;
+    position: relative;
+    overflow: hidden; overflow: clip;
+    flex-direction: column;
+    isolation: isolate;
+    background: linear-gradient(168deg, #17233c, #0b1223 62%);
+    border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
+  }
+  .table-panel::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 3px; z-index: 4;
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(90deg, var(--gold), var(--amber) 22%, var(--rose) 52%, var(--violet) 76%, var(--sky));
+    pointer-events: none;
+  }
+  body.view-table .cardwrap .card { display: none; }
+  body.view-table .cardwrap .table-panel { display: flex; }
+  .cardwrap .table-panel { position: absolute; inset: 0; }
+  .table-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    padding-top: 3px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .city-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .city-table tr {
+    border-bottom: 1px solid rgba(36, 52, 78, .55);
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+  .city-table tr:last-child { border-bottom: none; }
+  .city-table tr:hover { background: rgba(123, 176, 247, .07); }
+  .city-table tr:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
+  .city-table tr.is-selected {
+    background: rgba(255, 212, 121, .12);
+  }
+  .city-table tr.is-selected .ct-city {
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .city-table tr.is-selected .ct-city,
+  .city-table tr.is-selected .ct-time { color: var(--gold); }
+  .city-table tr.is-selected .ct-city { font-weight: 600; }
+  .city-table td {
+    padding: 10px 14px; font-size: 13.5px; line-height: 1.25; vertical-align: middle;
+  }
+  .ct-city {
+    text-align: left; color: var(--text); font-weight: 500; padding-left: 16px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ct-day {
+    width: 46px; padding-left: 4px; padding-right: 4px;
+    text-align: right; color: var(--muted);
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .ct-time {
+    width: 96px; padding-left: 6px; padding-right: 16px;
+    text-align: right; color: var(--text);
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-size: 13px; white-space: nowrap;
+  }
   @media (max-width: 950px) {
     body { --page-w: 100%; }
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "scrubber" "legend" "card"; }
     .cardwrap { min-height: 0; }
     .cardwrap .card { position: relative; inset: auto; overflow: hidden; overflow: clip; }
+    .cardwrap .table-panel { position: relative; inset: auto; }
+    .table-scroll { overflow: visible; }
+    body.view-table .scrubber {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      box-shadow: 0 -12px 0 0 var(--bg), 0 12px 26px rgba(0, 0, 0, .55);
+    }
   }
   @media (max-width: 640px) {
     header .spacer { display: none; }
     h1 { font-size: 23px; }
-    .controls { flex: 1 1 100%; flex-wrap: nowrap; gap: 7px; }
+    .controls { flex: 1 1 100%; flex-wrap: nowrap; gap: 7px; min-width: 0; }
     .controls .field-label { display: none; }         /* the select speaks for itself */
     .controls select {
-      flex: 1 1 auto; min-width: 0; max-width: none;
+      flex: 1 1 0%; width: 0; min-width: 0; max-width: none;
       text-overflow: ellipsis;
     }
+    #locate, #fmt, #viewToggle { flex: none; }
     #locate .btn-label { display: none; }             /* icon only */
-    #locate { padding: 7px 9px; }
+    #locate, #viewToggle { padding: 7px 9px; align-self: stretch; }
+    #fmt { padding: 7px 10px; }
+    main .legend { display: none; }
     .scrubber { flex-direction: column; align-items: stretch; gap: 2px; padding: 9px 10px 8px 12px; }
     .scrub-head {
       display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px;
@@ -182,7 +260,7 @@
     .scrub-time { display: none; }
 
     /* Mobile bottom sheet */
-    main { grid-template-areas: "map" "scrubber" "legend"; }
+    main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "scrubber"; }
     body.sheet-open { overflow: hidden; }
     .sheet-backdrop {
       display: block;
@@ -248,6 +326,22 @@
       border: 1px solid var(--line);
     }
     .sheet-close:active { transform: translateY(-50%) scale(.94); }
+
+    /* Mobile table view: in flow below sticky scrubber, no bottom sheet */
+    body.view-table main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "scrubber" "card"; }
+    body.view-table .sheet-backdrop { display: none; }
+    body.view-table .cardwrap {
+      position: relative; left: auto; right: auto; bottom: auto;
+      z-index: auto; pointer-events: auto;
+    }
+    body.view-table .cardwrap .table-panel {
+      position: relative; inset: auto;
+      overflow: hidden; overflow: clip;
+    }
+    body.view-table .table-scroll { overflow: visible; }
+    body.view-table .city-table td { padding: 12px 14px; }
+    body.view-table .ct-city { padding-left: 16px; }
+    body.view-table .ct-time { padding-right: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet-backdrop, .cardwrap .card { transition: none !important; }
@@ -394,6 +488,12 @@
       </svg><span class="btn-label">My location</span>
     </button>
     <button id="fmt" title="Toggle 12/24-hour clock">24h</button>
+    <button id="viewToggle" type="button" title="Switch to table view" aria-label="Switch to table view" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.75" y="2.25" width="12.5" height="11.5" rx="1.75"/>
+        <path d="M1.75 6h12.5M1.75 9.75h12.5"/>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -466,6 +566,13 @@
         <dt>Sun altitude</dt><dd id="alt">—</dd>
       </dl>
     </div>
+    </div>
+  </section>
+  <section class="table-panel" id="tablePanel" aria-label="All cities sorted from the International Date Line going west">
+    <div class="table-scroll" id="tableScroll">
+      <table class="city-table" id="cityTable">
+        <tbody id="cityTableBody"></tbody>
+      </table>
     </div>
   </section>
   </div>
@@ -1073,6 +1180,56 @@ canvas.addEventListener("click", evt => {
   if (hit) select(hit);
 });
 
+let viewMode = "card";
+const ORDER_REF_DATE = new Date();
+const viewToggleBtn = document.getElementById("viewToggle");
+const tableScrollEl = document.getElementById("tableScroll");
+const cityTableBody = document.getElementById("cityTableBody");
+let tableRows = [];
+
+function rebuildTableRows() {
+  const ordered = [...allCities()].sort((a, b) =>
+    (zoneOffset(b.tz, ORDER_REF_DATE) - zoneOffset(a.tz, ORDER_REF_DATE)) ||
+    (b.lon - a.lon) ||
+    a.name.localeCompare(b.name)
+  );
+  const frag = document.createDocumentFragment();
+  tableRows = ordered.map(city => {
+    const tr = document.createElement("tr");
+    tr.tabIndex = 0;
+    const cityTd = document.createElement("td");
+    cityTd.className = "ct-city";
+    cityTd.textContent = city.name;
+    const dayTd = document.createElement("td");
+    dayTd.className = "ct-day";
+    const timeTd = document.createElement("td");
+    timeTd.className = "ct-time";
+    tr.append(cityTd, dayTd, timeTd);
+    tr.addEventListener("click", () => select(city));
+    tr.addEventListener("keydown", evt => {
+      if (evt.key === "Enter" || evt.key === " ") {
+        evt.preventDefault();
+        select(city);
+      }
+    });
+    frag.append(tr);
+    return { city, tr, dayTd, timeTd };
+  });
+  cityTableBody.replaceChildren(frag);
+}
+
+function updateTable() {
+  if (!tableRows.length) return;
+  const now = currentDate();
+  for (const row of tableRows) {
+    const isSel = row.city === selected;
+    row.tr.classList.toggle("is-selected", isSel);
+    setAttr(row.tr, "aria-current", isSel ? "true" : "false");
+    setText(row.dayTd, fmt(row.city.tz, { weekday: "short" }).format(now));
+    setText(row.timeTd, hhmm(row.city.tz, now));
+  }
+}
+
 const citySelect = document.getElementById("city");
 function refreshSelect() {
   citySelect.innerHTML = "";
@@ -1083,6 +1240,8 @@ function refreshSelect() {
     citySelect.append(opt);
   }
   if (selected) citySelect.value = selected.name;
+  rebuildTableRows();
+  if (viewMode === "table") updateTable();
 }
 citySelect.addEventListener("change", () => {
   const c = allCities().find(c => c.name === citySelect.value);
@@ -1095,6 +1254,27 @@ document.getElementById("fmt").addEventListener("click", evt => {
   syncScrubber();
   updateCard();
   render();
+});
+
+viewToggleBtn.addEventListener("click", () => {
+  viewMode = viewMode === "table" ? "card" : "table";
+  const isTable = viewMode === "table";
+  document.body.classList.toggle("view-table", isTable);
+  viewToggleBtn.setAttribute("aria-pressed", isTable ? "true" : "false");
+  const label = isTable ? "Switch to card view" : "Switch to table view";
+  viewToggleBtn.title = label;
+  viewToggleBtn.setAttribute("aria-label", label);
+  closeSheet();
+  if (isTable) {
+    updateTable();
+    if (!sheetMQ.matches) {
+      const active = tableRows.find(r => r.city === selected);
+      if (active) {
+        const top = active.tr.offsetTop - tableScrollEl.clientHeight / 2 + active.tr.offsetHeight / 2;
+        tableScrollEl.scrollTop = Math.max(0, top);
+      }
+    }
+  }
 });
 
 document.getElementById("locate").addEventListener("click", evt => {
@@ -1156,7 +1336,7 @@ function syncSheetA11y() {
 }
 
 function openSheet() {
-  if (!sheetMQ.matches) return;
+  if (!sheetMQ.matches || viewMode === "table") return;
   const { defaultH } = sheetBounds();
   cardEl.classList.remove("dragging");
   cardEl.style.transform = "";
@@ -1565,6 +1745,8 @@ function updateCard() {
   const subLat = sun.dec * DEG;
   setText(el("subsolar"), `Sun overhead at ${Math.abs(subLat).toFixed(1)}°${subLat >= 0 ? "N" : "S"}, `
     + `${Math.abs(sun.lon).toFixed(1)}°${sun.lon >= 0 ? "E" : "W"}`);
+
+  if (viewMode === "table") updateTable();
 }
 
 /* ---------- startup ---------- */
